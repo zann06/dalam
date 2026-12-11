@@ -17,3 +17,4 @@ Format: tanggal — keputusan — alasan.
 - 2026-12-11 — Viewer memakai Three.js dan `OrbitControls` langsung. Renderer dijadwalkan saat diperlukan. Interpolasi dan pembaruan slider saat animasi berlangsung di luar render React.
 - 2026-12-11 — Loader menerima GLB lokal dan decoder Meshopt dari paket Three.js. Node GLB dipetakan memakai nama asli yang dipertahankan oleh GLTFLoader. Watch memakai geometri prosedural DALAM.
 - 2026-12-11 — Uji kamera memeriksa upload matriks WebGL. Edge dengan SwiftShader yang dipaksakan memunculkan diagnostik readback dari driver. Gate lulus tanpa memaksakan backend software.
+- 2026-12-11 — Isolate menyembunyikan komponen lain. Label berprioritas pada komponen terpilih dan melewatkan kandidat bertumpuk atau terhalang. Sheet mobile mendukung tiga posisi via tombol dan gesture pada handle.

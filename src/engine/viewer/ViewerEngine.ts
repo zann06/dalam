@@ -9,6 +9,8 @@ import { disposeModel } from '../loader/model'
 import { ComponentMaterials } from '../material/Materials'
 import { ComponentRegistry } from '../registry/ComponentRegistry'
 import { RaycastSelection } from '../selection/RaycastSelection'
+import { Labels } from '../labels/Labels'
+import { initialView, updateVisibility, type ViewState } from '../visibility/viewState'
 
 type CameraCommand = 'left' | 'right' | 'up' | 'down' | 'zoom-in' | 'zoom-out' | 'pan-left' | 'pan-right' | 'pan-up' | 'pan-down'
 type Animation = { from: number; to: number; started: number }
@@ -26,6 +28,7 @@ export class ViewerEngine {
   private readonly registry: ComponentRegistry
   private readonly materials: ComponentMaterials
   private readonly picking: RaycastSelection
+  private readonly labels: Labels
   private readonly observer: ResizeObserver
   private readonly home = new Vector3()
   private readonly center = new Vector3()
@@ -41,12 +44,17 @@ export class ViewerEngine {
   private cameraMovement: CameraMovement | undefined
   private paused = false
   private pointer: number | undefined
+  private view: ViewState
+  private width = 0
+  private height = 0
 
-  constructor(private readonly canvas: HTMLCanvasElement, context: WebGL2RenderingContext,
-    private readonly modelGroup: Group, model: ModelDefinition, private readonly callbacks: Callbacks) {
+  constructor(private readonly canvas: HTMLCanvasElement, context: WebGL2RenderingContext, overlay: HTMLElement,
+    private readonly modelGroup: Group, private readonly model: ModelDefinition, private readonly callbacks: Callbacks) {
     this.registry = new ComponentRegistry(modelGroup, model)
     this.materials = new ComponentMaterials(this.registry, model)
     this.picking = new RaycastSelection(this.registry, model)
+    this.view = initialView(model)
+    this.labels = new Labels(overlay, this.registry, model)
     this.renderer = new WebGLRenderer({ canvas, context, antialias: true, alpha: false })
     this.renderer.setClearColor(new Color('#101216'))
     this.renderer.toneMapping = ACESFilmicToneMapping
@@ -88,6 +96,8 @@ export class ViewerEngine {
     const bounds = this.canvas.getBoundingClientRect()
     if (bounds.width <= 0 || bounds.height <= 0) return
     this.camera.aspect = bounds.width / bounds.height
+    this.width = bounds.width
+    this.height = bounds.height
     this.camera.updateProjectionMatrix()
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, bounds.width < 720 ? 1.5 : 2))
     this.renderer.setSize(bounds.width, bounds.height, false)
@@ -116,6 +126,7 @@ export class ViewerEngine {
     }
     this.controls.update()
     this.renderer.render(this.scene, this.camera)
+    this.labels.render(this.camera, this.width, this.height, this.view.labels, this.selected, this.view.xray)
     if (this.animation || this.cameraMovement) this.invalidate()
   }
 
@@ -135,7 +146,21 @@ export class ViewerEngine {
 
   setSelected(id: string | null) {
     this.selected = id
-    this.materials.apply(this.selected, this.hovered)
+    this.refreshMaterials()
+  }
+
+  setViewState(view: ViewState) {
+    this.view = view
+    updateVisibility(this.registry, this.model, view)
+    if (this.hovered && !this.registry.get(this.hovered)?.visible) {
+      this.hovered = null
+      this.canvas.style.cursor = ''
+    }
+    this.refreshMaterials()
+  }
+
+  private refreshMaterials() {
+    this.materials.apply(this.selected, this.hovered, this.view.xray)
     this.invalidate()
   }
 
@@ -188,8 +213,7 @@ export class ViewerEngine {
     if (id === this.hovered) return
     this.hovered = id
     this.canvas.style.cursor = id ? 'pointer' : ''
-    this.materials.apply(this.selected, this.hovered)
-    this.invalidate()
+    this.refreshMaterials()
   }
 
   private readonly pointerUp = (event: PointerEvent) => {
@@ -203,8 +227,7 @@ export class ViewerEngine {
     this.pointer = undefined
     this.hovered = null
     this.canvas.style.cursor = ''
-    this.materials.apply(this.selected, null)
-    this.invalidate()
+    this.refreshMaterials()
   }
 
   private readonly contextLost = (event: Event) => {
@@ -234,6 +257,7 @@ export class ViewerEngine {
     this.canvas.removeEventListener('webglcontextlost', this.contextLost)
     this.canvas.removeEventListener('webglcontextrestored', this.contextRestored)
     this.materials.dispose()
+    this.labels.dispose()
     disposeModel(this.modelGroup)
     this.renderer.dispose()
   }

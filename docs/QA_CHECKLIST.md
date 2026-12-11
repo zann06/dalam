@@ -34,3 +34,9 @@
 - ✅ Fallback dengan WebGL dinonaktifkan. Deskripsi komponen tetap terbaca.
 - ✅ `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:browser`. [Output asli](qa/phase-3.log).
 - ⏳ Import aset GLB produksi. Belum ada aset berlisensi.
+
+## Phase 4 · 2026-12-11
+
+- ✅ Hide/show, isolate dan Escape, filter layer, X-Ray, labels, reset model dan kamera. `qa/viewer.spec.ts` mencoba kontrol pada Watch WebGL. Vitest memeriksa visibility dan material original setelah X-Ray.
+- ✅ Tree memiliki pilihan teks dan fokus berpindah dengan panah. Panel mobile dibuka, komponen dipilih, dan sheet diubah ke Half, Full serta Compact pada viewport 390 px.
+- ✅ `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:browser`. [Output asli](qa/phase-4.log).

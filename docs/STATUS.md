@@ -38,3 +38,12 @@ Typecheck, lint, 5 unit test, build, dan 3 uji Edge lulus. [Output Phase 2](qa/p
 | GLB final berlisensi | ⏳ | Loader Meshopt tersedia. Watch masih menampilkan `PROTOTYPE MODEL`. |
 
 Typecheck, lint, 9 unit test, build, dan 5 uji Edge lulus. [Output Phase 3](qa/phase-3.log).
+
+## Phase 4 · 2026-12-11
+
+| Fitur | Status | Bukti |
+| --- | --- | --- |
+| Hide/show, isolate, X-Ray, labels, layers, reset | ✅ | Playwright mencoba kontrol dan shortcut Watch. Vitest memeriksa kombinasi visibility dan pemulihan material original, termasuk crystal transparan. |
+| Component tree dan mobile bottom sheet | ✅ | Playwright menguji panah tree serta snap Compact/Half/Full pada viewport 390 px. |
+
+Typecheck, lint, 11 unit test, build, dan 5 uji Edge lulus. [Output Phase 4](qa/phase-4.log).
