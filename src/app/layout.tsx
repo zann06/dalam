@@ -1,0 +1,35 @@
+import type { Metadata, Viewport } from 'next'
+import localFont from 'next/font/local'
+import { Header, Footer } from '@/components/layout/Navigation'
+import { asset } from '@/lib/assets'
+import { motionEase, reducedSeconds, routeSeconds } from '@/lib/motion'
+import '@/styles/globals.css'
+
+const heading = localFont({ src: '../styles/fonts/space.woff2', variable: '--font-heading', weight: '300 700', display: 'swap' })
+const body = localFont({ src: '../styles/fonts/inter.woff2', variable: '--font-body', weight: '100 900', display: 'swap' })
+const mono = localFont({ src: '../styles/fonts/mono.woff2', variable: '--font-mono', weight: '400', display: 'swap' })
+
+export const metadata: Metadata = {
+  title: { default: 'DALAM — Everything has a story inside', template: '%s | DALAM' },
+  description: 'Explore the structures, systems, and hidden layers behind everything around you.',
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://dalam.example'),
+  icons: {
+    icon: [{ url: asset('/favicon.ico'), sizes: '16x16 32x32 48x48' }, { url: asset('/icon.svg'), type: 'image/svg+xml' }],
+    apple: asset('/apple-touch-icon.png'),
+  },
+}
+export const viewport: Viewport = { themeColor: '#101216', colorScheme: 'dark' }
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en" className={`${heading.variable} ${body.variable} ${mono.variable}`}
+      style={{ '--route-time': `${routeSeconds}s`, '--reduced-time': `${reducedSeconds}s`, '--motion-ease': `cubic-bezier(${motionEase.join(',')})` } as React.CSSProperties}>
+      <body>
+        <a href="#main" className="skip-link">Skip to content</a>
+        <Header />
+        {children}
+        <Footer />
+      </body>
+    </html>
+  )
+}

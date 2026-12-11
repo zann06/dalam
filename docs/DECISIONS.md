@@ -1,0 +1,13 @@
+# DECISIONS
+Format: tanggal — keputusan — alasan.
+
+- Static export (`output: 'export'`) — menjamin frontend-only.
+- Assembly sebagai mode di `/explore/[slug]?mode=assembly` — tanpa route tambahan di luar daftar.
+- Objek acuan end-to-end: Mechanical Watch.
+- Prototype models dari primitif + badge PROTOTYPE sampai GLB berlisensi tersedia.
+
+- 2026-12-11 — Kerjakan Phase 1–6 secara berurutan dalam satu sesi sesuai instruksi pengguna. Hasil tiap gate dicatat sebelum commit per fase.
+- 2026-12-11 — Gunakan font lokal Latin melalui `next/font/local` agar build dan runtime tidak bergantung pada CDN font. `fontkit` membaca TTF Space Grotesk resmi untuk outline; `sharp` menghasilkan aset raster.
+- 2026-12-11 — Gunakan CSS pada token DALAM dan Tailwind, serta komponen native untuk dialog dan kontrol dasar. Paket `@playwright/test` dan `serve` dipakai untuk menguji static export di Edge pada mesin ini.
+- 2026-12-11 — Gunakan pnpm 10.33.0 yang diunduh ke cache proyek karena pnpm belum tersedia di PATH dan `npm exec` gagal memperoleh lock di Windows.
+- 2026-12-11 — Normalisasi nama payload RSC static export di Windows setelah `next build`. Edge mereproduksi mismatch direktori versus nama bertitik pada [Next.js #85374](https://github.com/vercel/next.js/issues/85374).

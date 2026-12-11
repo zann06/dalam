@@ -1,0 +1,21 @@
+# QA CHECKLIST  (✅ lulus / ❌ gagal / ⏳ belum diuji) — tulis bukti/cara verifikasi di samping tiap item
+## Routes
+- ⏳ / · ⏳ /universe · ⏳ /universe/[category] · ⏳ /explore/[slug] · ⏳ /learn/[slug] · ⏳ /challenge/[slug] · ⏳ /about · ⏳ 404
+## Viewer
+- ⏳ model load · ⏳ mesh->metadata · ⏳ select/highlight · ⏳ explode slider · ⏳ assemble restore exact
+- ⏳ orbit · ⏳ pan · ⏳ zoom · ⏳ hide/show · ⏳ isolate · ⏳ X-Ray + restore · ⏳ labels · ⏳ layers · ⏳ reset
+## Modes
+- ⏳ Learn prev/next + progress · ⏳ Assembly validate/hint/reset/retry · ⏳ Challenge score/explanation/retry
+## Quality
+- ⏳ progress persist (refresh) · ⏳ storage unavailable fallback · ⏳ mobile bottom sheet · ⏳ reduced motion
+- ⏳ WebGL off fallback · ⏳ keyboard nav + focus ring · ⏳ intro skip + tidak berulang · ⏳ no console errors
+## Build
+- ⏳ typecheck · ⏳ lint · ⏳ test · ⏳ build
+
+## Phase 1 · 2026-12-11
+
+- ✅ `/` dan `/about` pada `out/` melalui Playwright Edge headless. Uji mengikuti navigasi dan memeriksa error konsol serta respons HTTP.
+- ✅ Intro dalam sesi, skip Escape dan tombol, replay, dan reduced motion. Uji layout mobile pada lebar 390 px.
+- ✅ SVG wordmark 400 px dalam intro, favicon 16/32/48 px dari directory ICO, aset merek melalui HTTP, dan kartu Open Graph 1200×630.
+- ✅ `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:browser`. [Output asli](qa/phase-1.log).
+- ⏳ WebGL dan mobile fisik. Phase 1 memakai ilustrasi statis.
