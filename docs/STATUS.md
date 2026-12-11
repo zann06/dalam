@@ -47,3 +47,14 @@ Typecheck, lint, 9 unit test, build, dan 5 uji Edge lulus. [Output Phase 3](qa/p
 | Component tree dan mobile bottom sheet | ✅ | Playwright menguji panah tree serta snap Compact/Half/Full pada viewport 390 px. |
 
 Typecheck, lint, 11 unit test, build, dan 5 uji Edge lulus. [Output Phase 4](qa/phase-4.log).
+
+## Phase 5 · 2026-12-11
+
+| Fitur | Status | Bukti |
+| --- | --- | --- |
+| Learn Watch dan progres | ✅ | Edge mengikuti Next dan Previous, reload, serta memastikan node canvas tetap sama ketika berpindah dari Explore ke Learn. |
+| Assembly Watch | ✅ | Edge mengikuti Hint, percobaan meleset di viewport, Retry, pemasangan via keyboard, reload dan Reset. Vitest menguji radius dan urutan. |
+| Challenge Watch | ✅ | Edge menyelesaikan delapan pertanyaan melalui fallback teks, membaca feedback, Retry dan memeriksa best score setelah reload. |
+| Penyimpanan versi v1 | ✅ | Vitest menguji parsing, record parsial, read/write dan storage yang melempar error. |
+
+Typecheck, lint, 16 unit test, build, dan 7 uji Edge lulus. [Output Phase 5](qa/phase-5.log).

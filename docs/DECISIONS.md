@@ -18,3 +18,4 @@ Format: tanggal — keputusan — alasan.
 - 2026-12-11 — Loader menerima GLB lokal dan decoder Meshopt dari paket Three.js. Node GLB dipetakan memakai nama asli yang dipertahankan oleh GLTFLoader. Watch memakai geometri prosedural DALAM.
 - 2026-12-11 — Uji kamera memeriksa upload matriks WebGL. Edge dengan SwiftShader yang dipaksakan memunculkan diagnostik readback dari driver. Gate lulus tanpa memaksakan backend software.
 - 2026-12-11 — Isolate menyembunyikan komponen lain. Label berprioritas pada komponen terpilih dan melewatkan kandidat bertumpuk atau terhalang. Sheet mobile mendukung tiga posisi via tombol dan gesture pada handle.
+- 2026-12-11 — Rute Explore, Learn dan Challenge berbagi layout atlas agar perubahan mode mempertahankan canvas. Typecheck me-refresh tipe rute sebelum `tsc --noEmit` agar perpindahan berkas layout tidak memakai tipe build sebelumnya.

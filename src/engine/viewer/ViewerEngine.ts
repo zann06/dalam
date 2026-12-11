@@ -11,6 +11,7 @@ import { ComponentRegistry } from '../registry/ComponentRegistry'
 import { RaycastSelection } from '../selection/RaycastSelection'
 import { Labels } from '../labels/Labels'
 import { initialView, updateVisibility, type ViewState } from '../visibility/viewState'
+import { PlacementGuide } from '../assembly/PlacementGuide'
 
 type CameraCommand = 'left' | 'right' | 'up' | 'down' | 'zoom-in' | 'zoom-out' | 'pan-left' | 'pan-right' | 'pan-up' | 'pan-down'
 type Animation = { from: number; to: number; started: number }
@@ -29,6 +30,7 @@ export class ViewerEngine {
   private readonly materials: ComponentMaterials
   private readonly picking: RaycastSelection
   private readonly labels: Labels
+  private readonly guide: PlacementGuide
   private readonly observer: ResizeObserver
   private readonly home = new Vector3()
   private readonly center = new Vector3()
@@ -47,6 +49,8 @@ export class ViewerEngine {
   private view: ViewState
   private width = 0
   private height = 0
+  private assembled?: ReadonlySet<string>
+  private placement?: { id: string; attempt: (id: string, position: Vector) => void }
 
   constructor(private readonly canvas: HTMLCanvasElement, context: WebGL2RenderingContext, overlay: HTMLElement,
     private readonly modelGroup: Group, private readonly model: ModelDefinition, private readonly callbacks: Callbacks) {
@@ -55,6 +59,7 @@ export class ViewerEngine {
     this.picking = new RaycastSelection(this.registry, model)
     this.view = initialView(model)
     this.labels = new Labels(overlay, this.registry, model)
+    this.guide = new PlacementGuide(this.scene, this.registry, model)
     this.renderer = new WebGLRenderer({ canvas, context, antialias: true, alpha: false })
     this.renderer.setClearColor(new Color('#101216'))
     this.renderer.toneMapping = ACESFilmicToneMapping
@@ -132,7 +137,7 @@ export class ViewerEngine {
 
   private applyExplosion(amount: number) {
     this.explosion = amount
-    this.registry.setExplosion(amount)
+    this.registry.setExplosion(amount, this.assembled)
     this.callbacks.explosion(amount)
   }
 
@@ -157,6 +162,28 @@ export class ViewerEngine {
       this.canvas.style.cursor = ''
     }
     this.refreshMaterials()
+  }
+
+  setViewStateForMode() {
+    this.setViewState(initialView(this.model))
+  }
+
+  configureAssembly(assembled: ReadonlySet<string>, id: string | undefined, attempt: (id: string, position: Vector) => void) {
+    this.assembled = assembled
+    this.placement = id ? { id, attempt } : undefined
+    this.guide.show(id)
+    this.controls.enabled = !id
+    this.registry.setExplosion(this.explosion, assembled)
+    this.setSelected(id ?? null)
+  }
+
+  clearAssembly() {
+    this.guide.show(undefined)
+    this.assembled = undefined
+    this.placement = undefined
+    this.controls.enabled = true
+    this.setSelected(null)
+    this.registry.setExplosion(this.explosion)
   }
 
   private refreshMaterials() {
@@ -205,9 +232,20 @@ export class ViewerEngine {
     if (event.button !== 0) return
     this.pointer = event.pointerId
     this.pointerStart.set(event.clientX, event.clientY)
+    if (this.placement) {
+      this.setExplosion(1)
+      this.canvas.setPointerCapture(event.pointerId)
+    }
   }
 
   private readonly pointerMove = (event: PointerEvent) => {
+    if (this.placement) {
+      if (event.pointerId === this.pointer) {
+        this.guide.preview(event.clientX, event.clientY, this.canvas.getBoundingClientRect(), this.camera)
+        this.invalidate()
+      }
+      return
+    }
     if (event.pointerType === 'touch' || event.buttons !== 0) return
     const id = this.picking.pick(event.clientX, event.clientY, this.canvas.getBoundingClientRect(), this.camera)
     if (id === this.hovered) return
@@ -219,11 +257,20 @@ export class ViewerEngine {
   private readonly pointerUp = (event: PointerEvent) => {
     if (event.pointerId !== this.pointer) return
     this.pointer = undefined
+    if (this.placement) {
+      const position = this.guide.position(event.clientX, event.clientY, this.canvas.getBoundingClientRect(), this.camera)
+      if (this.canvas.hasPointerCapture(event.pointerId)) this.canvas.releasePointerCapture(event.pointerId)
+      this.registry.setExplosion(this.explosion, this.assembled)
+      if (position) this.placement.attempt(this.placement.id, position)
+      this.invalidate()
+      return
+    }
     if (Math.hypot(event.clientX - this.pointerStart.x, event.clientY - this.pointerStart.y) > 5) return
     this.callbacks.select(this.picking.pick(event.clientX, event.clientY, this.canvas.getBoundingClientRect(), this.camera))
   }
 
   private readonly pointerLeave = () => {
+    if (this.placement && this.pointer !== undefined) this.registry.setExplosion(this.explosion, this.assembled)
     this.pointer = undefined
     this.hovered = null
     this.canvas.style.cursor = ''
@@ -258,6 +305,7 @@ export class ViewerEngine {
     this.canvas.removeEventListener('webglcontextrestored', this.contextRestored)
     this.materials.dispose()
     this.labels.dispose()
+    this.guide.dispose()
     disposeModel(this.modelGroup)
     this.renderer.dispose()
   }

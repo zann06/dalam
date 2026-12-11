@@ -11,6 +11,12 @@ import { initialView } from '@/engine/visibility/viewState'
 import { ComponentTree } from './ComponentTree'
 import { Inspection } from './Inspection'
 import { ViewerToolbar } from './ViewerToolbar'
+import type { ExplorerMode } from './ViewerRoute'
+import { LearnMode } from './modes/LearnMode'
+import { AssemblyMode } from './modes/AssemblyMode'
+import { ChallengeMode } from './modes/ChallengeMode'
+
+const modes = ['explore', 'learn', 'assembly', 'challenge'] as const
 
 function toggleItem(items: ReadonlySet<string>, id: string) {
   const next = new Set(items)
@@ -18,15 +24,17 @@ function toggleItem(items: ReadonlySet<string>, id: string) {
   return next
 }
 
-export function Explorer({ model }: { model: ModelDefinition }) {
+export function Explorer({ model, mode, navigateExplore }: { model: ModelDefinition; mode: ExplorerMode; navigateExplore: (assembly: boolean) => void }) {
   const engine = useRef<ViewerEngine>(null)
   const slider = useRef<HTMLInputElement>(null)
   const output = useRef<HTMLOutputElement>(null)
   const [status, setStatus] = useState<ViewerStatus>('loading')
+  const activeMode = useRef(mode)
   const [progress, setProgress] = useState<number | null>(null)
   const [selected, setSelected] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [view, setView] = useState(() => initialView(model))
+  const exploring = mode === 'explore'
   const info = model.components.find((part) => part.id === selected)
   const ready = status === 'ready'
 
@@ -40,16 +48,26 @@ export function Explorer({ model }: { model: ModelDefinition }) {
   }, [])
 
   const select = useCallback((id: string | null) => {
+    if (activeMode.current !== 'explore') return
     engine.current?.setSelected(id)
     setSelected(id)
   }, [])
 
+  useEffect(() => { activeMode.current = mode }, [mode])
+
   useEffect(() => {
-    if (ready) {
+    if (ready && exploring) {
       engine.current?.setViewState(view)
       engine.current?.setSelected(selected)
     }
-  }, [ready, selected, view])
+  }, [exploring, ready, selected, view])
+
+  useEffect(() => {
+    if (ready && exploring) {
+      engine.current?.setExplosion(0, true)
+      engine.current?.setCamera()
+    }
+  }, [exploring, ready])
 
   const toggle = (flag: 'xray' | 'labels') => setView((current) => ({ ...current, [flag]: !current[flag] }))
   const toggleLayer = (layer: string) => setView((current) => ({ ...current, layers: toggleItem(current.layers, layer) }))
@@ -71,7 +89,8 @@ export function Explorer({ model }: { model: ModelDefinition }) {
   }
 
   return (
-    <main id="main" className="site-container explorer" onKeyDown={(event) => {
+    <main id="main" className="site-container explorer" data-mode={mode} onKeyDown={(event) => {
+      if (!exploring) return
       if (event.key === 'Escape') {
         select(null)
         setView((current) => ({ ...current, isolated: null }))
@@ -85,16 +104,32 @@ export function Explorer({ model }: { model: ModelDefinition }) {
       <div className="explorer-heading">
         <RouteLink href={`/universe/${model.category}/${model.id}/`} className="back-link"><ArrowLeft size={16} /> Object details</RouteLink>
         <h1>{model.title}</h1>
-        <p className="eyebrow">EXPLORE</p>
-        <label className="parts-search"><Search size={17} /><input type="search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder="Search components" aria-label="Search components" /></label>
+        <nav aria-label="Object modes" className="mode-nav">
+          {modes.map((name) => {
+            const isAssembly = name === 'assembly'
+            const href = `/${isAssembly ? 'explore' : name}/${model.id}/${isAssembly ? '?mode=assembly' : ''}`
+            return <RouteLink key={name} href={href} className="button" aria-current={mode === name ? 'page' : undefined}
+              onNavigate={(event) => {
+                if (name !== mode && (mode === 'explore' || mode === 'assembly') && (name === 'explore' || name === 'assembly')) {
+                  event.preventDefault()
+                  navigateExplore(isAssembly)
+                }
+              }}>{name}</RouteLink>
+          })}
+        </nav>
+        {exploring && <label className="parts-search"><Search size={17} /><input type="search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder="Search components" aria-label="Search components" /></label>}
       </div>
       <div className="explorer-grid">
-        <ComponentTree {...{ model, view, query, selected, select, toggleLayer }} />
+        {exploring && <ComponentTree {...{ model, view, query, selected, select, toggleLayer }} />}
         <section className="explorer-stage" aria-label="Model and controls">
           <Viewport {...{ model, engine, status, progress }} onStatus={setStatus} onProgress={setProgress} onSelect={select} onExplosion={showExplosion} />
-          <ViewerToolbar {...{ engine, slider, output, ready, selected, view, show, isolate, toggle, reset }} />
+          {exploring && <ViewerToolbar {...{ engine, slider, output, ready, selected, view, show, isolate, toggle, reset }} />}
         </section>
-        <Inspection part={info} />
+        <Inspection part={info}>{!exploring ? <div className="mode-content" key={mode}>
+          {mode === 'learn' && <LearnMode {...{ model, engine, ready }} />}
+          {mode === 'assembly' && <AssemblyMode {...{ model, engine, ready }} />}
+          {mode === 'challenge' && <ChallengeMode {...{ model, engine, ready }} />}
+        </div> : null}</Inspection>
       </div>
     </main>
   )

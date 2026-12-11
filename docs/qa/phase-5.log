@@ -1,0 +1,74 @@
+
+> dalam@1.0.0 typecheck C:\project\DALAM
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+
+> dalam@1.0.0 lint C:\project\DALAM
+> eslint . --max-warnings 0
+
+
+> dalam@1.0.0 test C:\project\DALAM
+> vitest run
+
+
+ RUN  v4.1.12 C:/project/DALAM
+
+
+ Test Files  8 passed (8)
+      Tests  16 passed (16)
+   Start at  13:33:16
+   Duration  2.41s (transform 1.72s, setup 0ms, import 7.81s, tests 370ms, environment 3ms)
+
+
+> dalam@1.0.0 build C:\project\DALAM
+> next build && node scripts/normalize-export.mjs
+
+▲ Next.js 16.5.1 (Turbopack)
+✓ Running next.config.ts took 69ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 3.0s
+  Running TypeScript ...
+  Finished TypeScript in 7.3s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/13) ...
+  Generating static pages using 11 workers (3/13)
+  Generating static pages using 11 workers (6/13)
+  Generating static pages using 11 workers (9/13)
+✓ Generating static pages using 11 workers (13/13) in 1163ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /about
+├   /challenge/[slug]
+│ └ ● /challenge/watch
+├   /explore/[slug]
+│ └ ● /explore/watch
+├   /learn/[slug]
+│ └ ● /learn/watch
+├ ○ /universe
+├   /universe/[category]
+│ ├ ● /universe/human
+│ ├ ● /universe/technology
+│ ├ ● /universe/engineering
+│ └ ● /universe/nature
+└   /universe/[category]/[slug]
+  └ ● /universe/engineering/watch
+
+
+○  (Static)  prerendered as static content
+●  (SSG)     prerendered as static HTML (uses generateStaticParams)
+
+Normalized 11 static RSC segment paths for Windows.
+
+> dalam@1.0.0 test:browser C:\project\DALAM
+> playwright test
+
+
+Running 7 tests using 2 workers
+·······
+  7 passed (52.5s)

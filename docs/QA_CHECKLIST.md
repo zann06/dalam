@@ -40,3 +40,11 @@
 - ✅ Hide/show, isolate dan Escape, filter layer, X-Ray, labels, reset model dan kamera. `qa/viewer.spec.ts` mencoba kontrol pada Watch WebGL. Vitest memeriksa visibility dan material original setelah X-Ray.
 - ✅ Tree memiliki pilihan teks dan fokus berpindah dengan panah. Panel mobile dibuka, komponen dipilih, dan sheet diubah ke Half, Full serta Compact pada viewport 390 px.
 - ✅ `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:browser`. [Output asli](qa/phase-4.log).
+
+## Phase 5 · 2026-12-11
+
+- ✅ Learn Watch, Previous/Next, langkah terakhir setelah reload, dan canvas kontinu saat berpindah mode. `qa/modes.spec.ts`.
+- ✅ Assembly Watch, target, gagal posisi, Hint, Retry, pasang dan snap melalui kontrol keyboard, persist, Reset. Radius dan urutan opsional diuji Vitest.
+- ✅ Challenge Watch, delapan soal, skor, feedback, retry dan best score setelah reload. Jalur teks diuji dengan WebGL mati.
+- ✅ Penyimpanan lokal key berversi dan fallback jika gagal. `src/lib/progress.test.ts`.
+- ✅ `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:browser`. [Output asli](qa/phase-5.log).
