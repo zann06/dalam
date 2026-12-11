@@ -6,7 +6,7 @@ import { ComponentRegistry } from '../registry/ComponentRegistry'
 import { disposeModel } from '../loader/model'
 
 describe('prototype catalog', () => {
-  for (const model of models) {
+  for (const model of models.filter(({ assetUrl }) => !assetUrl)) {
     it(`maps and batches every ${model.id} component`, () => {
       const group = createPrototypeModel(model)
       const registry = new ComponentRegistry(group, model)

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslation } from '@/components/layout/Locale'
 import { useEffect, useState } from 'react'
 import { progress, useProgress } from '@/hooks/useProgress'
 import type { ModeProps } from './types'
@@ -16,6 +17,7 @@ function shuffle<T>(items: readonly T[]) {
 }
 
 export function ChallengeMode({ model, engine, ready }: ModeProps) {
+  const t = useTranslation()
   const [deck, setDeck] = useState<typeof model.challenges>()
   const [index, setIndex] = useState(0)
   const [answer, setAnswer] = useState<string>()
@@ -52,23 +54,23 @@ export function ChallengeMode({ model, engine, ready }: ModeProps) {
   }
 
   return (
-    <section aria-label="Object challenge">
-      <p className="eyebrow">BEST SCORE {bestScore} / {total}</p>
-      <h2>{question ? `Question ${index + 1} / ${total}` : deck ? 'Challenge complete' : 'Test your knowledge'}</h2>
+    <section aria-label={t('Object challenge')}>
+      <p className="eyebrow">{t('BEST SCORE {score} / {total}', { score: bestScore, total })}</p>
+      <h2>{question ? t('Question {current} / {total}', { current: index + 1, total }) : t(deck ? 'Challenge complete' : 'Test your knowledge')}</h2>
       {!question ? <>
-        <p>{deck ? `You scored ${score} out of ${total}.` : `Answer ${total} questions about the object and its components.`}</p>
-        <button className="button primary mode-start" type="button" onClick={start}>{deck ? 'Retry challenge' : 'Start challenge'}</button>
+        <p>{deck ? t('You scored {score} out of {total}.', { score, total }) : t('Answer {total} questions about the object and its components.', { total })}</p>
+        <button className="button primary mode-start" type="button" onClick={start}>{t(deck ? 'Retry challenge' : 'Start challenge')}</button>
       </> : <>
-        <p>{target && !ready ? 'Which component performs this function?' : question.prompt}</p>
-        {target && <p className={ready ? 'sr-only' : 'mode-feedback'}>{target.function}</p>}
-        <div className="challenge-options" role="group" aria-label="Answer choices">
+        <p>{t(target && !ready ? 'Which component performs this function?' : question.prompt)}</p>
+        {target && <p className={ready ? 'sr-only' : 'mode-feedback'}>{t(target.function)}</p>}
+        <div className="challenge-options" role="group" aria-label={t('Answer choices')}>
           {question.options.map((option) =>
             <button className="button" type="button" key={option.id} aria-pressed={answer === option.id} disabled={Boolean(answer)}
-              onClick={() => choose(option.id)}>{option.label}</button>)}
+              onClick={() => choose(option.id)}>{t(option.label)}</button>)}
         </div>
         {answer && <>
-          <p className="mode-feedback" role="status">{answer === question.correctOptionId ? 'Correct. ' : 'Incorrect. '}{question.explanation}</p>
-          <button className="button primary mode-start" type="button" onClick={next}>{index + 1 === total ? 'See score' : 'Next question'}</button>
+          <p className="mode-feedback" role="status">{t(answer === question.correctOptionId ? 'Correct. ' : 'Incorrect. ')}{t(question.explanation)}</p>
+          <button className="button primary mode-start" type="button" onClick={next}>{t(index + 1 === total ? 'See score' : 'Next question')}</button>
         </>}
       </>}
     </section>

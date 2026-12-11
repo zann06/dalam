@@ -1,0 +1,121 @@
+.intro {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: var(--ink);
+  background: transparent;
+}
+.intro::backdrop { background: transparent; }
+.intro-surface {
+  position: absolute;
+  inset: 0;
+  background: var(--canvas);
+  transition: opacity var(--intro-handoff, var(--route-time)) cubic-bezier(.33, .12, .35, 1);
+}
+.intro-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(520px, 81vw);
+  transform: translate(-50%, -50%);
+  text-align: center;
+}
+.intro-center svg { display: block; width: 100%; height: auto; transform-origin: top left; }
+.intro-tagline {
+  position: absolute;
+  top: calc(100% + 1.2rem);
+  width: 100%;
+  font-size: clamp(.8rem, 2.8vw, .92rem);
+  letter-spacing: .02em;
+  transition: opacity 160ms ease-out;
+}
+.intro-skip {
+  position: absolute;
+  right: max(1.25rem, env(safe-area-inset-right));
+  bottom: max(1.25rem, env(safe-area-inset-bottom));
+  border-color: transparent;
+  background: var(--canvas);
+}
+.intro-exit .intro-surface { opacity: 0; }
+.intro-exit .intro-tagline { opacity: 0; animation: none; }
+.intro-exit .intro-skip, .intro-destination { visibility: hidden; }
+.brand-reach { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro-center { animation: intro-reveal var(--intro-time) both; }
+  .intro-tagline { animation: intro-tagline var(--intro-time) both; }
+  [data-animated] .brand-leaf {
+    transform-origin: 237px 75px;
+    animation: door-opens var(--intro-time) cubic-bezier(.46, .04, .33, 1) both;
+  }
+  [data-animated] .brand-threshold { animation: doorway-light var(--intro-time) both; }
+  [data-animated] .brand-person { animation: visitor-crosses var(--intro-time) ease-in-out both; }
+  [data-animated] .brand-reach { transform-origin: 0 12px; animation: visitor-reaches var(--intro-time) both; }
+  [data-animated] .brand-arm-front { animation: front-arm var(--intro-time) both; }
+  [data-animated] .brand-arm-back { animation: back-arm var(--intro-time) both; }
+  [data-animated] .brand-leg-front { animation: front-step var(--intro-time) ease-in-out both; }
+  [data-animated] .brand-leg-back { animation: back-step var(--intro-time) ease-in-out both; }
+  [data-animated] :is(.brand-leg-front, .brand-leg-back) { transform-origin: -3px 30px; }
+}
+
+@keyframes intro-reveal {
+  0% { opacity: 0; }
+  16%, 100% { opacity: 1; }
+}
+@keyframes door-opens {
+  0%, 28% { transform: scaleX(1.87); }
+  54%, 100% { transform: scaleX(1); }
+}
+@keyframes doorway-light {
+  0%, 27% { opacity: 0; }
+  49% { opacity: .14; }
+  75%, 100% { opacity: .08; }
+}
+@keyframes visitor-crosses {
+  0%, 12% { transform: translate(-6px, 1px); opacity: 0; }
+  25%, 28% { transform: translateX(-5px); opacity: 1; }
+  48% { transform: translate(-17px, 1px) rotate(-4deg); }
+  55% { transform: translate(-14px, -1px); }
+  64% { transform: translate(-7px, -2px); }
+  70% { transform: translate(-3px, 1px); }
+  78%, 100% { transform: translate(0); }
+}
+@keyframes visitor-reaches {
+  0%, 13% { transform: rotate(-55deg); opacity: 0; }
+  27%, 49% { transform: rotate(0); opacity: 1; }
+  58%, 100% { transform: rotate(-28deg); opacity: 0; }
+}
+@keyframes front-arm {
+  0%, 48% { opacity: 0; }
+  61%, 100% { opacity: 1; }
+}
+@keyframes back-arm {
+  0%, 48% { opacity: 0; }
+  61%, 100% { opacity: 1; }
+}
+@keyframes front-step {
+  0%, 48% { transform: rotate(14deg); }
+  57% { transform: rotate(-12deg); }
+  66% { transform: rotate(-20deg); }
+  73% { transform: rotate(5deg); }
+  78%, 100% { transform: rotate(0); }
+}
+@keyframes back-step {
+  0%, 48% { transform: rotate(-10deg); }
+  57% { transform: rotate(5deg); }
+  66% { transform: rotate(23deg); }
+  73% { transform: rotate(-4deg); }
+  78%, 100% { transform: rotate(0); }
+}
+@keyframes intro-tagline {
+  0%, 62% { opacity: 0; transform: translateY(5px); }
+  79%, 100% { opacity: 1; transform: translateY(0); }
+}
+.intro-exit .intro-center { animation: none; }

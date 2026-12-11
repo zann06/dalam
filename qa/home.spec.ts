@@ -45,3 +45,27 @@ test('mobile layout, reduced motion and raster icon sizes', async ({ page, reque
   const og = await (await request.get('/og.png')).body()
   expect([og.readUInt32BE(16), og.readUInt32BE(20)]).toEqual([1200, 630])
 })
+
+test('door opens before the figure crosses it on mobile', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const intro = page.getByRole('dialog', { name: 'DALAM introduction' })
+  await expect(intro).toBeVisible()
+  const frames = await intro.evaluate((element) => {
+    const leaf = element.querySelector<SVGGraphicsElement>('.brand-leaf')!
+    const person = element.querySelector<SVGGraphicsElement>('.brand-person')!
+    const duration = Number.parseFloat(element.style.getPropertyValue('--intro-time'))
+    const animations = element.getAnimations({ subtree: true })
+    animations.forEach((animation) => animation.pause())
+
+    return [.29, .54, .78].map((progress) => {
+      animations.forEach((animation) => { animation.currentTime = duration * progress })
+      return { leaf: leaf.getCTM()!.a, person: person.getCTM()!.e }
+    })
+  })
+  expect(frames[0].leaf).toBeGreaterThan(frames[1].leaf)
+  expect(frames[1].leaf).toBeCloseTo(frames[2].leaf)
+  expect(frames[2].person).toBeGreaterThan(frames[1].person)
+  await expect(intro).toHaveCount(0)
+  await expect(page.locator('.home-logo svg')).toBeVisible()
+})

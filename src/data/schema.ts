@@ -45,6 +45,7 @@ const CreditSchema = z.object({
   source: text,
   author: text,
   license: text,
+  licenseUrl: z.url().optional(),
   url: z.url().optional(),
   checkedOn: z.iso.date().optional(),
   attribution: text,

@@ -8,7 +8,7 @@
 | Explorer dan empat mode | ✅ | Watch diuji dari pemilihan mesh sampai Assemble, termasuk semua kontrol viewport. Learn, Assembly, dan Challenge diuji end-to-end pada Watch. Model tambahan memakai pipeline yang sama dan masing-masing dibuka, dipilih, diexplode, serta dirakit kembali di browser. |
 | Penyimpanan lokal dan fallback | ✅ | Progress dilanjutkan setelah reload. Uji mencakup storage diblokir, WebGL mati, dan pemulihan context. |
 | Ekspor dan discovery | ✅ | `npx serve out` mengembalikan 200 untuk 23 halaman, empat URL Assembly, dan tiga berkas discovery. URL dibangkitkan melalui static export, dengan 404 tematik untuk URL invalid. |
-| GLB berlisensi | ⏳ | Keempat model memakai geometri edukasi prosedural dan dilabeli `PROTOTYPE MODEL`. Penyediaan, verifikasi lisensi, dan QA GLB final masih tertunda. |
+| Referensi anatomi dan prototipe | ✅ | Jantung memakai GLB HuBMAP dengan 10 struktur yang dapat dipilih. Jam, ponsel, dan bunga memakai geometri prosedural dan diberi label prototipe. [Asset Register](ASSET_REGISTER.md). |
 | Deploy ke host publik | ⏳ | Panduan deploy statis tersedia di [README](../README.md). Origin produksi ditentukan melalui `NEXT_PUBLIC_SITE_URL`. |
 
 Gate akhir lulus dengan 20 unit test dan 12 uji browser Edge. [Output asli](qa/phase-6.log) dan [pemeriksaan HTTP serta ukuran bundle](qa/static-export.log).
@@ -26,7 +26,7 @@ Sampel Watch dengan interaksi zoom kontinu di Edge headless mencapai sekitar 120
 
 ## Batasan
 
-- Geometri Watch, Smartphone, Human Heart, dan Flower disederhanakan untuk pembelajaran. Assembly menilai jarak terhadap target dan urutan opsional. GLB final, verifikasi lisensi, dan pengujian model final masih tertunda.
+- Jam, ponsel, dan bunga memakai geometri prototipe yang disederhanakan untuk pembelajaran. Model jantung menampilkan ruang, katup, septum, dan otot papilar. Pembuluh besar dibahas dalam panduan aliran darah. Perakitan menilai jarak terhadap target dan urutan opsional.
 - Chrome/Edge headless dipakai untuk QA interaktif. Perangkat mobile fisik serta deployment pada keempat host belum diuji.
 
 ## Phase 1 · 2026-12-11
@@ -91,3 +91,21 @@ Typecheck, lint, 16 unit test, build, dan 7 uji Edge lulus. [Output Phase 5](qa/
 | Performance ≥85 untuk Watch | ❌ | Sampel build yang sama menghasilkan 75, 89 dan 81. Median 81. |
 
 Typecheck, lint, 20 unit test, build, dan 12 uji Edge lulus. [Output Phase 6](qa/phase-6.log).
+
+## Identitas pintu · 2026-12-11
+
+| Fitur | Status | Bukti |
+| --- | --- | --- |
+| Wordmark pintu dan palet monokrom | ✅ | Logo diperiksa pada intro, header, About, serta aset ikon. Homepage diperiksa secara visual pada desktop dan emulasi mobile di Edge. |
+| Intro pintu dan figur | ✅ | Playwright memeriksa urutan gerakan, skip, Escape, replay, reduced motion, dan wordmark di navbar setelah intro. |
+| Katalog dan explorer | ✅ | Uji static export, empat model WebGL, dan mode Watch lulus. Poster hero dan inspeksi komponen diperiksa dengan WebGL dimatikan. |
+
+Typecheck, lint, 20 unit test, build, dan 13 uji Edge lulus. Hasil pengujian perangkat mobile fisik masih tertunda. [QA checklist](QA_CHECKLIST.md).
+
+## Anatomi dan bahasa · 2026-12-11
+
+| Fitur | Bukti |
+| --- | --- |
+| Jantung HuBMAP | GLB lokal sekitar 3,1 MiB, 10 struktur dengan mesh berbeda, poster WebP, tampilan bagian dalam, dan 12 tahap belajar. Vitest memuat GLB dan menguji pemetaan serta transformasi. |
+| Bahasa Indonesia dan Inggris | Playwright mengganti bahasa pada label 3D, seleksi katup, pelajaran, dan kuis. Pilihan bahasa serta progres bertahan saat reload. |
+| Intro dan kualitas visual | Urutan buka pintu dan langkah figur diuji di browser. Detail tambahan pada jam, ponsel, dan bunga memakai geometri yang dikelompokkan per material. |

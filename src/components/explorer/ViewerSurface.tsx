@@ -1,9 +1,11 @@
 'use client'
 
+import { useLocale, useTranslation } from '@/components/layout/Locale'
 import { useEffect, useRef, type RefObject } from 'react'
 import type { ModelDefinition } from '@/data/schema'
 import { disposeModel, loadModel } from '@/engine/loader/model'
 import { ViewerEngine, type CameraCommand } from '@/engine/viewer/ViewerEngine'
+import { translate } from '@/lib/i18n'
 
 export type ViewerStatus = 'loading' | 'ready' | 'unsupported' | 'lost' | 'error'
 export type SurfaceProps = {
@@ -22,8 +24,16 @@ const keyboard: Record<string, CameraCommand> = {
 }
 
 export default function ViewerSurface({ model, engine, onStatus, onProgress, onSelect, onExplosion }: SurfaceProps) {
+  const t = useTranslation()
+  const locale = useLocale()
   const canvas = useRef<HTMLCanvasElement>(null)
   const labels = useRef<HTMLDivElement>(null)
+  const labelLocale = useRef(locale)
+  useEffect(() => {
+    labelLocale.current = locale
+    engine.current?.setLabelNames((name) => translate(locale, name))
+  }, [engine, locale])
+
   useEffect(() => {
     const element = canvas.current!
     const context = element.getContext('webgl2', { alpha: false, antialias: true })
@@ -48,6 +58,7 @@ export default function ViewerSurface({ model, engine, onStatus, onProgress, onS
           fault: () => onStatus('error'),
         })
         engine.current = viewer
+        viewer.setLabelNames((name) => translate(labelLocale.current, name))
         onStatus('ready')
       } catch {
         disposeModel(group)
@@ -63,7 +74,7 @@ export default function ViewerSurface({ model, engine, onStatus, onProgress, onS
   }, [model, engine, onStatus, onProgress, onSelect, onExplosion])
 
   return <><canvas ref={canvas} className="viewer-canvas" tabIndex={0}
-    aria-label="3D model viewport" aria-describedby="camera-instructions" onKeyDown={(event) => {
+    aria-label={t('3D model viewport')} aria-describedby="camera-instructions" onKeyDown={(event) => {
       const command = keyboard[event.key]
       if (!command || !engine.current) return
       event.preventDefault()

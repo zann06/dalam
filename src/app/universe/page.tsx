@@ -1,3 +1,4 @@
+import { T } from '@/components/layout/Locale'
 import { UniverseCard } from '@/components/catalog/UniverseCard'
 import { ObjectCard } from '@/components/catalog/ObjectCard'
 import { models } from '@/data/models'
@@ -9,12 +10,12 @@ export const metadata = routeMetadata('Universe', 'Explore Human, Technology, En
 export default function UniversePage() {
   return (
     <main id="main" className="site-container catalog-page">
-      <p className="eyebrow">THE ATLAS</p>
-      <h1>Explore the universe.</h1>
-      <p className="hero-description">Choose a category or go straight to an object.</p>
+      <p className="eyebrow"><T>THE ATLAS</T></p>
+      <h1><T>Explore the universe.</T></h1>
+      <p className="hero-description"><T>Choose a category or go straight to an object.</T></p>
       <div className="universe-grid">{categoryIds.map((id) => <UniverseCard key={id} id={id} />)}</div>
       <section className="section catalog-section">
-        <h2>Objects</h2>
+        <h2><T>Objects</T></h2>
         <div className="object-grid">{models.map((model) => <ObjectCard model={model} key={model.id} />)}</div>
       </section>
     </main>

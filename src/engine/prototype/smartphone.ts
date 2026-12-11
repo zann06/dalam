@@ -1,6 +1,6 @@
 import { Group, MeshPhysicalMaterial } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { bone, box, copper, cylinder, finish, graphite, mesh, metal, sage } from './parts'
+import { bone, box, copper, cylinder, finish, graphite, mesh, metal, ring } from './parts'
 
 const rounded = (x: number, y: number, z: number, radius: number) => new RoundedBoxGeometry(x, y, z, 3, radius)
 
@@ -14,8 +14,11 @@ export const smartphoneParts: Record<string, (group: Group) => void> = {
   },
   battery: (group) => {
     mesh(group, rounded(.84,.12,1.78,.05), finish(graphite, .12))
-    box(group, [.72,.01,1.63], finish(sage, .33), 0, .062)
-    box(group, [.16,.025,.13], finish(copper), .28, .04, -.92)
+    const cell = finish('#77818b', .34, .52)
+    const contact = finish(copper, .54)
+    mesh(group, rounded(.73,.012,1.64,.006), cell, 0, .062)
+    box(group, [.16,.025,.13], contact, .28, .04, -.92)
+    for (let index = 0; index < 3; index++) box(group, [.019,.006,.077], contact, .23 + index * .047, .055, -.94)
   },
   'logic-board': (group) => {
     const copperPlate = finish(copper, .58)
@@ -26,9 +29,15 @@ export const smartphoneParts: Record<string, (group: Group) => void> = {
   },
   camera: (group) => {
     mesh(group, rounded(.60,.16,.53,.06), finish(graphite))
+    const bezel = finish(metal, .54, .22)
+    const inner = finish('#151a23', .45, .32)
+    const lens = new MeshPhysicalMaterial({ color: '#303e64', metalness: .32, roughness: .16, clearcoat: .9 })
     for (const x of [-.14, .14]) {
-      cylinder(group, .124, .12, finish(metal), x, .085)
-      cylinder(group, .080, .021, finish(sage, .68, .15), x, .157)
+      cylinder(group, .124, .12, bezel, x, .085)
+      cylinder(group, .102, .016, inner, x, .15)
+      ring(group, .100, .006, bezel, x, .161)
+      ring(group, .076, .009, inner, x, .156)
+      cylinder(group, .069, .017, lens, x, .166)
     }
   },
   antenna: (group) => {
@@ -48,7 +57,7 @@ export const smartphoneParts: Record<string, (group: Group) => void> = {
   },
   display: (group) => {
     mesh(group, rounded(1.58,.078,2.99,.038), finish(graphite, .37))
-    box(group, [1.45,.017,2.81], finish(sage, .32), 0, .046)
+    mesh(group, rounded(1.45,.017,2.81,.008), finish('#202a3b', .23, .24), 0, .046)
     const trace = finish(copper)
     for (let index = 0; index < 9; index++) box(group, [.012,.015,.19], trace, -.22 + index * .055, .035, 1.38)
   },

@@ -3,7 +3,7 @@
 - ✅ `/`, `/universe/`, empat kategori dan detail objek, `/explore/[slug]/`, `/learn/[slug]/`, `/challenge/[slug]/`, `/about/`, Assembly query dan 404. [Respons HTTP](qa/static-export.log).
 ## Viewer
 - ✅ Empat model prosedural termuat. Registry, select/highlight, lerp dan slerp, endpoint Assemble, orbit, pan, zoom, hide/show, isolate, X-Ray, label, layer, reset. Bukti Vitest dan `qa/viewer.spec.ts` serta `qa/production.spec.ts`.
-- ⏳ GLB berlisensi dan QA aset final.
+- ✅ GLB jantung HuBMAP berlisensi CC BY 4.0 dan diverifikasi dalam `src/engine/loader/heart.test.ts`.
 ## Modes
 - ✅ Learn previous/next, progress resume, Assembly validate/hint/reset/retry, dan Challenge score/explanation/retry. Uji end-to-end Watch di `qa/modes.spec.ts`.
 ## Quality
@@ -60,3 +60,21 @@
 - ✅ Sampel 1,8 detik dari draw WebGL Watch mencapai sekitar 120 fps pada desktop dan emulasi viewport mobile. [Bukti](qa/viewer-fps.log).
 - ⏳ Frame rate pada perangkat mobile fisik. Ukuran dan lisensi GLB final masih tertunda.
 - ✅ `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:browser`. [Output asli](qa/phase-6.log).
+
+## Identitas pintu · 2026-12-11
+
+- ✅ Wordmark pintu pada navbar, footer, dan halaman About. Uji browser memeriksa aset SVG, favicon, ikon Apple, dan ukuran kartu Open Graph.
+- ✅ Figur meraih daun pintu dan berjalan melewati ambang. Pratinjau desktop memeriksa pose pada empat tahap. `qa/home.spec.ts` memeriksa bahwa pintu terbuka sebelum figur menyelesaikan langkah pada viewport 390 px.
+- ✅ Skip, Escape, replay, reduced motion, dan logo di navbar setelah intro. Tidak ada overflow horizontal pada lebar viewport 320, 390, 701, 768, 1024, dan 1440 px di Edge.
+- ✅ Poster hero dan pohon komponen explorer berfungsi pada Edge dengan WebGL dimatikan. Uji WebGL reguler mencakup empat model.
+- ✅ `pnpm brand`, `pnpm typecheck`, `pnpm lint`, `pnpm test` (20 lulus), `pnpm build`, dan `pnpm test:browser` (13 lulus).
+- ⏳ Pengujian perangkat mobile fisik.
+
+## Anatomi dan bahasa · 2026-12-11
+
+- ✅ `src/engine/loader/heart.test.ts` memuat GLB HuBMAP lokal, mendaftarkan 10 struktur, dan menguji perpindahan posisi setiap komponen.
+- ✅ `src/lib/i18n.test.ts` memeriksa terjemahan kategori, model, bagian, pelajaran, dan jawaban kuis.
+- ✅ Uji Edge berpindah bahasa sambil mempertahankan model, pilihan katup, tingkat pemisahan, langkah belajar, dan jawaban kuis.
+- ✅ Pratinjau Edge memeriksa kartu jantung dan tampilan bagian dalam. Homepage Indonesia diperiksa pada viewport 320, 390, 520, 768, 1024, dan 1440 px.
+- ✅ Typecheck, lint, 22 unit test, build statis, dan 15 tes browser Edge lulus.
+- ⏳ Pengujian perangkat mobile fisik.

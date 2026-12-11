@@ -1,3 +1,4 @@
+import { DocumentLanguage, T } from '@/components/layout/Locale'
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import { Header, Footer } from '@/components/layout/Navigation'
@@ -6,6 +7,7 @@ import { asset } from '@/lib/assets'
 import { motionEase, reducedSeconds, routeSeconds } from '@/lib/motion'
 import { routeMetadata, siteUrl } from '@/lib/seo'
 import '@/styles/globals.css'
+import '@/styles/intro.css'
 import '@/styles/explorer.css'
 
 const heading = localFont({ src: '../styles/fonts/space.woff2', variable: '--font-heading', weight: '300 700', display: 'swap' })
@@ -21,14 +23,15 @@ export const metadata: Metadata = {
     apple: asset('/apple-touch-icon.png'),
   },
 }
-export const viewport: Viewport = { themeColor: '#101216', colorScheme: 'dark' }
+export const viewport: Viewport = { themeColor: '#f8f8f7', colorScheme: 'light' }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${heading.variable} ${body.variable} ${mono.variable}`}
       style={{ '--route-time': `${routeSeconds}s`, '--reduced-time': `${reducedSeconds}s`, '--motion-ease': `cubic-bezier(${motionEase.join(',')})` } as React.CSSProperties}>
       <body>
-        <a href="#main" className="skip-link">Skip to content</a>
+        <DocumentLanguage />
+        <a href="#main" className="skip-link"><T>Skip to content</T></a>
         <Header />
         <RouteMotion>{children}</RouteMotion>
         <Footer />

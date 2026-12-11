@@ -62,6 +62,11 @@ export const watchParts: Record<string, Build> = {
     cylinder(group, 1.11, .075, finish(graphite, .20, .52))
     ring(group, 1.04, .012, finish(copper), 0, .043)
     const marker = finish(bone, .13)
+    for (let index = 0; index < 60; index++) {
+      if (index % 5 === 0) continue
+      const angle = index * Math.PI / 30
+      box(group, [.010,.006,.045], marker, Math.sin(angle) * 1.015, .041, Math.cos(angle) * 1.015).rotation.y = angle
+    }
     for (let index = 0; index < 12; index++) {
       const angle = index * Math.PI / 6
       box(group, [.036,.022,index % 3 === 0 ? .17 : .105], marker, Math.sin(angle) * .9, .045, Math.cos(angle) * .9).rotation.y = angle

@@ -67,15 +67,15 @@ export class ViewerEngine {
     this.labels = new Labels(overlay, this.registry, model)
     this.guide = new PlacementGuide(this.scene, this.registry, model)
     this.renderer = new WebGLRenderer({ canvas, context, antialias: true, alpha: false })
-    this.renderer.setClearColor(new Color('#101216'))
+    this.renderer.setClearColor(new Color('#ececeb'))
     this.renderer.toneMapping = ACESFilmicToneMapping
     this.renderer.toneMappingExposure = 1.22
     this.scene.add(modelGroup)
-    const key = new DirectionalLight('#e9e7e1', 3.1)
+    const key = new DirectionalLight('#fff', 3.1)
     key.position.set(4, 7, 3)
-    const rim = new DirectionalLight('#D58A5B', 1.8)
+    const rim = new DirectionalLight('#fff', 1.8)
     rim.position.set(-4, 1, -3)
-    this.scene.add(new AmbientLight('#e9e7e1', .42), new HemisphereLight('#e9e7e1', '#52584d', 1.08), key, rim)
+    this.scene.add(new AmbientLight('#fff', .42), new HemisphereLight('#fff', '#535353', 1.08), key, rim)
     const bounds = new Box3().setFromObject(modelGroup)
     bounds.getCenter(this.center)
     const size = bounds.getSize(new Vector3()).length()
@@ -162,6 +162,11 @@ export class ViewerEngine {
     this.invalidate()
   }
 
+  setLabelNames(format: (name: string) => string) {
+    this.labels.setNames(format)
+    this.invalidate()
+  }
+
   setSelected(id: string | null) {
     this.selected = id
     this.refreshMaterials()
@@ -218,10 +223,16 @@ export class ViewerEngine {
     this.moveCamera(position ? new Vector3(...position) : this.home, target ? new Vector3(...target) : this.center)
   }
 
-  frameMode(mode: 'assembly' | 'challenge') {
-    const distance = mode === 'assembly' ? 1.16 : 1.07
-    const yaw = mode === 'assembly' ? -.22 : .17
-    const position = this.home.clone().sub(this.center).multiplyScalar(distance)
+  frameMode(mode: 'assembly' | 'challenge' | 'interior') {
+    const framing = {
+      assembly: { distance: 1.16, yaw: -.22 },
+      challenge: { distance: 1.07, yaw: .17 },
+      interior: { distance: 1.18, yaw: -.14 },
+    }[mode]
+    // The reference heart spreads farther on the vertical axis than its assembled bounds.
+    const room = this.model.id === 'heart' ? 1.13 * Math.max(1, .85 / this.camera.aspect) : 1
+    const { distance, yaw } = framing
+    const position = this.home.clone().sub(this.center).multiplyScalar(distance * room)
       .applyAxisAngle(new Vector3(0, 1, 0), yaw).add(this.center)
     this.moveCamera(position, this.center)
   }

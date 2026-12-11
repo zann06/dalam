@@ -1,3 +1,4 @@
+import { T } from '@/components/layout/Locale'
 import { ArrowUpRight, Flower2, Heart, Smartphone, Watch } from 'lucide-react'
 import { universes, type CategoryId } from '@/data/universes'
 import { RouteLink } from '@/components/layout/RouteMotion'
@@ -10,7 +11,7 @@ export function UniverseCard({ id }: { id: CategoryId }) {
   return (
     <RouteLink className="universe-card universe-link" href={`/universe/${id}/`}>
       <span><Icon size={24} aria-hidden="true" /><ArrowUpRight size={18} aria-hidden="true" /></span>
-      <h3>{name}</h3><p>{description}</p>
+      <h3><T>{name}</T></h3><p><T>{description}</T></p>
     </RouteLink>
   )
 }

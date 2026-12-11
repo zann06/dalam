@@ -12,7 +12,8 @@ loader -> registry -> transform / selection / visibility / material / labels / l
 ## State
 - State React berfrekuensi rendah menyimpan mode, seleksi, layer, label, isolasi, dan X-Ray.
 - Engine menyimpan posisi kamera, hover, interpolasi, dan penempatan Assembly. Engine memperbarui canvas, label DOM, dan nilai slider tanpa render React pada tiap frame.
-- `dalam:progress:v1` menyimpan langkah Learn, ID Assembly, dan skor terbaik. Record divalidasi saat load. Fallback dalam memori tersedia. `dalam:intro:seen:v1` disimpan di sessionStorage.
+- `dalam:progress:v1` menyimpan langkah Learn, ID Assembly, dan skor terbaik. Record divalidasi saat load. Fallback dalam memori tersedia. `dalam:intro:seen:v3` disimpan di sessionStorage.
+- `dalam:locale` menyimpan pilihan bahasa Inggris atau Indonesia di localStorage. Tampilan memakai terjemahan di lapisan UI. Label DOM di dalam viewer diperbarui pada scene yang sama, sehingga posisi kamera, pilihan, progres, dan urutan jawaban kuis tetap berlaku.
 
 ## Routing
 Static export; `generateStaticParams` untuk `[category]` dan `[slug]`.
@@ -35,4 +36,4 @@ flowchart LR
 
 Canvas dimuat client-only melalui `dynamic`. Renderer mengikuti perubahan viewport, membatasi DPR, dan membuat frame saat tampilan perlu diperbarui. Geometry, material, texture, event listener, dan ResizeObserver dilepas saat viewer ditutup. Fallback menggantikan canvas saat WebGL 2 tak tersedia, context terputus, atau aset gagal dimuat. Label berjalan di overlay DOM dari proyeksi scene dengan batas jumlah dan pemeriksaan tabrakan.
 
-Hero lazily memuat studi Watch yang memakai primitif Three.js dengan material ringan. Canvas desktop berputar perlahan selama terlihat. Poster statis tersedia pada mobile, reduced motion, dan perangkat tanpa WebGL. Intro memakai modal berlapis di depan hero dan memindahkan wordmark ke navbar setelah reveal.
+Hero memuat studi Watch yang memakai primitif Three.js dengan material ringan. Canvas desktop berputar perlahan selama terlihat. Poster statis tersedia pada mobile, reduced motion, dan perangkat tanpa WebGL. Intro memakai modal di depan hero. Keyframe SVG/CSS menggerakkan daun pintu dan figur, lalu wordmark berpindah ke navbar.

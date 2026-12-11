@@ -1,55 +1,57 @@
 'use client'
 
+import { useTranslation } from '@/components/layout/Locale'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, RotateCcw } from 'lucide-react'
 import { Wordmark } from '@/components/brand/Wordmark'
-import { introDesktopMs, introKey, introMobileMs, motionEase, routeSeconds } from '@/lib/motion'
+import { introDesktopMs, introHandoffMs, introKey, introMobileMs } from '@/lib/motion'
 
 const replayEvent = 'dalam:replay-intro'
 let seen = false
 
 export function ReplayIntro() {
+  const t = useTranslation()
   return <button type="button" className="button secondary" onClick={() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
     window.dispatchEvent(new Event(replayEvent))
-  }}>Replay intro</button>
+  }}><RotateCcw size={15} /> {t('Replay intro')}</button>
 }
 
 export function Intro() {
+  const t = useTranslation()
   const [active, setActive] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
-  const logo = useRef<HTMLDivElement>(null)
   const running = useRef(false)
   const timer = useRef<number>(undefined)
-  const finish = useCallback(() => {
+  const finish = useCallback((handoff = false) => {
     if (!running.current) return
     running.current = false
     window.clearTimeout(timer.current)
     seen = true
     try { window.sessionStorage.setItem(introKey, '1') } catch {}
     const element = dialog.current
-    const origin = logo.current?.querySelector('svg')
+    const origin = element?.querySelector('svg[data-wordmark]')
     const destination = document.querySelector<SVGElement>('.home-logo svg')
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (element && origin && destination && !reduced) {
-      const source = origin.getBoundingClientRect()
-      const target = destination.getBoundingClientRect()
-      const duration = routeSeconds * 1000
-      const ease = `cubic-bezier(${motionEase.join(',')})`
-      element.classList.add('intro-exit')
-      origin.animate([
-        { transform: 'translate(0, 0) scale(1)' },
-        { transform: `translate(${target.left - source.left}px, ${target.top - source.top}px) scale(${target.width / source.width})` },
-      ], { duration, easing: ease, fill: 'forwards' })
-      destination.classList.add('intro-destination')
-      timer.current = window.setTimeout(() => {
-        destination.classList.remove('intro-destination')
-        element.close()
-        setActive(false)
-      }, duration)
-    } else {
+    const target = destination?.getBoundingClientRect()
+    function close() {
       element?.close()
       setActive(false)
+    }
+    if (handoff && element && origin && destination && target && target.width > 0 && target.top >= 0 && target.bottom <= window.innerHeight) {
+      const source = origin.getBoundingClientRect()
+      element.style.setProperty('--intro-handoff', `${introHandoffMs}ms`)
+      element.classList.add('intro-exit')
+      destination.classList.add('intro-destination')
+      const flight = origin.animate([
+        { transform: 'translate(0, 0) scale(1)' },
+        { transform: `translate(${target.left - source.left}px, ${target.top - source.top}px) scale(${target.width / source.width})` },
+      ], { duration: introHandoffMs, easing: 'cubic-bezier(.45, .03, .20, 1)', fill: 'forwards' })
+      flight.onfinish = () => {
+        destination.classList.remove('intro-destination')
+        close()
+      }
+    } else {
+      close()
     }
   }, [])
 
@@ -76,37 +78,23 @@ export function Intro() {
     const element = dialog.current
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     const narrow = matchMedia('(max-width: 700px)').matches
-    element.showModal()
     const lifespan = reduced ? 180 : narrow ? introMobileMs : introDesktopMs
-    timer.current = window.setTimeout(finish, lifespan)
-    let stop = () => {}
-    if (!reduced) {
-      void import('animejs').then(({ createTimeline }) => {
-        if (!running.current) return
-        const timeline = createTimeline({ defaults: { ease: 'out(3)' } })
-        timeline.add(element.querySelector('.intro-rule')!, { scaleX: [0, 1], opacity: [0, 1], duration: lifespan * 0.2 })
-          .add(logo.current!, { opacity: [0, 1], duration: lifespan * 0.28 }, lifespan * 0.13)
-          .add(element.querySelector('.intro-tagline')!, { opacity: [0, 1], duration: lifespan * 0.2 }, lifespan * 0.42)
-          .add(element.querySelector('.intro-surface-top')!, { clipPath: ['inset(0% 0% 0% 0%)', 'inset(0% 0% 28% 0%)'], duration: lifespan * 0.22 }, lifespan * 0.66)
-          .add(element.querySelector('.intro-surface-bottom')!, { clipPath: ['inset(0% 0% 0% 0%)', 'inset(28% 0% 0% 0%)'], duration: lifespan * 0.22 }, lifespan * 0.66)
-        stop = () => timeline.cancel()
-      })
-    }
-    return () => { stop() }
+    element.style.setProperty('--intro-time', `${lifespan}ms`)
+    element.showModal()
+    timer.current = window.setTimeout(() => finish(!matchMedia('(prefers-reduced-motion: reduce)').matches), lifespan)
   }, [active, finish])
 
   if (!active) return null
   return (
-    <dialog ref={dialog} className="intro" aria-label="DALAM introduction"
+    <dialog ref={dialog} className="intro" aria-label={t('DALAM introduction')}
       onCancel={(event) => { event.preventDefault(); finish() }}
-      onKeyDown={(event) => { if (event.key === 'Enter' && event.target !== event.currentTarget.querySelector('button')) finish() }}>
-      <div className="intro-surface intro-surface-top" /><div className="intro-surface intro-surface-bottom" />
+      onKeyDown={(event) => { if (event.key === 'Enter' && event.target === event.currentTarget) finish() }}>
+      <div className="intro-surface" />
       <div className="intro-center">
-        <div className="intro-rule" />
-        <div ref={logo}><Wordmark size={400} variant="copper" animated /></div>
-        <p className="intro-tagline">Everything has a story inside.</p>
+        <Wordmark size={400} animated />
+        <p className="intro-tagline">{t('Everything has a story inside.')}</p>
       </div>
-      <button type="button" className="button secondary intro-skip" onClick={finish}>Skip intro <ArrowRight size={16} /></button>
+      <button type="button" className="button secondary intro-skip" onClick={() => finish()}>{t('Skip intro')} <ArrowRight size={16} /></button>
     </dialog>
   )
 }

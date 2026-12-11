@@ -2,7 +2,7 @@ import { Box3, Raycaster, Vector2, Vector3, type Group, type Intersection, type 
 import type { ModelDefinition } from '@/data/schema'
 import type { ComponentRegistry } from '../registry/ComponentRegistry'
 
-type Label = { id: string; root: Group; element: HTMLSpanElement; center: Vector3; width: number; x: number; y: number }
+type Label = { id: string; name: string; root: Group; element: HTMLSpanElement; center: Vector3; width: number; x: number; y: number }
 
 export class Labels {
   private readonly entries: Label[]
@@ -24,8 +24,16 @@ export class Labels {
       element.hidden = true
       const center = root.worldToLocal(new Box3().setFromObject(root).getCenter(new Vector3()))
       overlay.append(element)
-      return [{ id: part.id, root, element, center, width: part.name.length * 6.3 + 32, x: 0, y: 0 }]
+      return [{ id: part.id, name: part.name, root, element, center, width: part.name.length * 6.3 + 32, x: 0, y: 0 }]
     })
+  }
+
+  setNames(format: (name: string) => string) {
+    for (const entry of this.entries) {
+      const name = format(entry.name)
+      entry.element.textContent = name
+      entry.width = name.length * 6.3 + 32
+    }
   }
 
   render(camera: PerspectiveCamera, width: number, height: number, active: boolean, selected: string | null, xray: boolean) {

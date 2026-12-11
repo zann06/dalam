@@ -2,12 +2,11 @@ import { Group } from 'three'
 import type { ModelDefinition } from '@/data/schema'
 import { watchParts } from './watch'
 import { smartphoneParts } from './smartphone'
-import { heartParts } from './heart'
 import { flowerParts } from './flower'
 import { packPrototypePart } from './pack'
 
 const catalog: Record<string, Record<string, (group: Group) => void>> = {
-  watch: watchParts, smartphone: smartphoneParts, heart: heartParts, flower: flowerParts,
+  watch: watchParts, smartphone: smartphoneParts, flower: flowerParts,
 }
 
 export function createPrototypeModel(model: ModelDefinition) {

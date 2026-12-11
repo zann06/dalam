@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslation } from '@/components/layout/Locale'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { Vector } from '@/data/schema'
 import { validatePlacement, type PlacementResult } from '@/engine/assembly/validatePlacement'
@@ -15,6 +16,7 @@ const feedback: Record<PlacementResult, string> = {
 }
 
 export function AssemblyMode({ model, engine, ready }: ModeProps) {
+  const t = useTranslation()
   const { placedIds } = useProgress(model.id)
   const placed = useMemo(() => new Set(placedIds.filter((id) => model.components.some((part) => part.id === id))), [model, placedIds])
   const [selected, setSelected] = useState<string>()
@@ -55,24 +57,24 @@ export function AssemblyMode({ model, engine, ready }: ModeProps) {
   }
 
   return (
-    <section aria-label="Assembly exercise">
-      <p className="eyebrow">{placed.size} / {model.components.length} PLACED</p>
-      <h2>Build the object</h2>
-      {!ready ? <p>Assembly is available when the 3D viewport is ready.</p> : <>
-        <p>{done ? 'Assembly complete.' : 'Choose a part, then drag or tap it onto the copper outline. Place at target is the keyboard alternative.'}</p>
-        {!done && <div className="assembly-tray" role="group" aria-label="Component tray">
+    <section aria-label={t('Assembly exercise')}>
+      <p className="eyebrow">{t('{count} / {total} PLACED', { count: placed.size, total: model.components.length })}</p>
+      <h2>{t('Build the object')}</h2>
+      {!ready ? <p>{t('Assembly is available when the 3D viewport is ready.')}</p> : <>
+        <p>{t(done ? 'Assembly complete.' : 'Choose a part, then drag or tap it onto the copper outline. Place at target is the keyboard alternative.')}</p>
+        {!done && <div className="assembly-tray" role="group" aria-label={t('Component tray')}>
           {model.components.filter(({ id }) => !placed.has(id)).map(({ id, name }) =>
             <button className="button" type="button" key={id} aria-pressed={id === selected}
-              onClick={() => { setSelected(id === selected ? undefined : id); setResult(undefined); setHint(false) }}>{name}</button>)}
+              onClick={() => { setSelected(id === selected ? undefined : id); setResult(undefined); setHint(false) }}>{t(name)}</button>)}
         </div>}
         <div className="mode-actions">
-          {part && <button className="button primary" type="button" onClick={() => attempt(part.id, part.assembledPosition)}>Place at target</button>}
-          {!done && <button className="button" type="button" onClick={() => setHint(!hint)} aria-pressed={hint}>Hint</button>}
-          {result && result !== 'placed' && <button className="button" type="button" onClick={() => setResult(undefined)}>Retry placement</button>}
-          <button className="button" type="button" onClick={reset}>Reset assembly</button>
+          {part && <button className="button primary" type="button" onClick={() => attempt(part.id, part.assembledPosition)}>{t('Place at target')}</button>}
+          {!done && <button className="button" type="button" onClick={() => setHint(!hint)} aria-pressed={hint}>{t('Hint')}</button>}
+          {result && result !== 'placed' && <button className="button" type="button" onClick={() => setResult(undefined)}>{t('Retry placement')}</button>}
+          <button className="button" type="button" onClick={reset}>{t('Reset assembly')}</button>
         </div>
-        {hint && <p role="status">{next ? `Place ${next.name} next.` : part ? `Match ${part.name} to the copper target in the center stack.` : 'Select a part to show its target.'}</p>}
-        {result && <p className="mode-feedback" role="status">{feedback[result]}</p>}
+        {hint && <p role="status">{next ? t('Place {part} next.', { part: t(next.name) }) : part ? t('Match {part} to the copper target in the center stack.', { part: t(part.name) }) : t('Select a part to show its target.')}</p>}
+        {result && <p className="mode-feedback" role="status">{t(feedback[result])}</p>}
       </>}
     </section>
   )

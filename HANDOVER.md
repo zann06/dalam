@@ -82,6 +82,8 @@ Konsekuensi teknis yang disepakati:
 
 ## D. BRAND & VISUAL DIRECTION
 
+> Arah produksi untuk logo, palet, dan intro tercatat di [Identitas DALAM](docs/BRAND.md). Bagian D dan E mendokumentasikan konsep awal.
+
 **Karakter:** cinematic dark, premium, minimal, precise, immersive.
 
 ### Color tokens

@@ -1,5 +1,6 @@
 'use client'
 
+import { useTranslation } from '@/components/layout/Locale'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowLeft, Search } from 'lucide-react'
 import type { ModelDefinition } from '@/data/schema'
@@ -26,6 +27,7 @@ function toggleItem(items: ReadonlySet<string>, id: string) {
 }
 
 export function Explorer({ model, mode, navigateExplore }: { model: ModelDefinition; mode: ExplorerMode; navigateExplore: (assembly: boolean) => void }) {
+  const t = useTranslation()
   const engine = useRef<ViewerEngine>(null)
   const slider = useRef<HTMLInputElement>(null)
   const output = useRef<HTMLOutputElement>(null)
@@ -88,6 +90,12 @@ export function Explorer({ model, mode, navigateExplore }: { model: ModelDefinit
     engine.current?.setExplosion(0, true)
     engine.current?.setCamera()
   }
+  const showInterior = () => {
+    setView({ ...initialView(model), labels: true, xray: true })
+    select('mitral-valve')
+    engine.current?.setExplosion(.62, true)
+    engine.current?.frameMode('interior')
+  }
 
   return (
     <main id="main" className="site-container explorer" data-mode={mode} onKeyDown={(event) => {
@@ -107,9 +115,9 @@ export function Explorer({ model, mode, navigateExplore }: { model: ModelDefinit
           if (!engine.current || !ready) return
           engine.current.dollyOut()
           return new Promise<void>((resolve) => window.setTimeout(resolve, routeSeconds * 340))
-        }}><ArrowLeft size={16} /> Object details</RouteLink>
-        <h1>{model.title}</h1>
-        <nav aria-label="Object modes" className="mode-nav">
+        }}><ArrowLeft size={16} /> {t('Object details')}</RouteLink>
+        <h1>{t(model.title)}</h1>
+        <nav aria-label={t('Object modes')} className="mode-nav">
           {modes.map((name) => {
             const isAssembly = name === 'assembly'
             const href = `/${isAssembly ? 'explore' : name}/${model.id}/${isAssembly ? '?mode=assembly' : ''}`
@@ -119,16 +127,17 @@ export function Explorer({ model, mode, navigateExplore }: { model: ModelDefinit
                   event.preventDefault()
                   navigateExplore(isAssembly)
                 }
-              }}>{name}</RouteLink>
+              }}>{t({ explore: 'Explore', learn: 'Learn', assembly: 'Assembly', challenge: 'Challenge' }[name])}</RouteLink>
           })}
         </nav>
-        {exploring && <label className="parts-search"><Search size={17} /><input type="search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder="Search components" aria-label="Search components" /></label>}
+        {exploring && <label className="parts-search"><Search size={17} /><input type="search" value={query} onChange={(event) => setQuery(event.currentTarget.value)} placeholder={t('Search components')} aria-label={t('Search components')} /></label>}
       </div>
       <div className="explorer-grid">
         {exploring && <ComponentTree {...{ model, view, query, selected, select, toggleLayer }} />}
-        <section className="explorer-stage" aria-label="Model and controls">
+        <section className="explorer-stage" aria-label={t('Model and controls')}>
           <Viewport {...{ model, engine, status, progress }} onStatus={setStatus} onProgress={setProgress} onSelect={select} onExplosion={showExplosion} />
-          {exploring && <ViewerToolbar {...{ engine, slider, output, ready, selected, view, show, isolate, toggle, reset }} />}
+          {exploring && <ViewerToolbar {...{ engine, slider, output, ready, selected, view, show, isolate, toggle, reset }}
+            showInterior={model.id === 'heart' ? showInterior : undefined} />}
         </section>
         <Inspection part={info}>{!exploring ? <div className="mode-content" key={mode}>
           {mode === 'learn' && <LearnMode {...{ model, engine, ready }} />}

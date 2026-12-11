@@ -1,6 +1,6 @@
 # DALAM
 
-DALAM adalah atlas 3D interaktif untuk melihat cara komponen Mechanical Watch, Smartphone, Human Heart, dan Flower tersusun dan berfungsi. Setiap objek memiliki mode Explore, Learn, Assembly, dan Challenge. Empat model berstatus **PROTOTYPE MODEL**.
+DALAM adalah atlas 3D interaktif untuk mempelajari jam mekanik, ponsel pintar, jantung manusia, dan bunga. Setiap objek memiliki mode Jelajah, Belajar, Rakit, dan Kuis. Jantung memakai referensi anatomi HuBMAP berlisensi CC BY 4.0. Jam, ponsel, dan bunga memakai prototipe edukasi prosedural.
 
 ## Mulai
 
@@ -11,7 +11,9 @@ pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Buka [http://localhost:3000](http://localhost:3000). Dari Universe, pilih kategori, buka objek, lalu pilih **Open explorer**. Gunakan panah untuk orbit, W/A/S/D untuk pan, dan +/− untuk zoom ketika viewport memiliki fokus. Di Explore, X mengubah X-Ray, L mengubah label, R mereset model, dan Escape keluar dari isolate serta deselect. Pada layar kecil, buka Components atau ubah posisi panel melalui Compact, Half, dan Full.
+Buka [http://localhost:3000](http://localhost:3000). Gunakan **ID** dan **EN** di navbar untuk mengganti bahasa. Dari Semesta, pilih kategori, buka objek, lalu pilih **Buka penjelajah**. Pada jantung, pilih **Lihat bagian dalam** untuk menyorot katup mitral atau **Ikuti aliran darah** di mode Belajar untuk memilih tahap sirkulasi.
+
+Gunakan tombol panah untuk orbit, W/A/S/D untuk menggeser, dan +/− untuk zoom ketika tampilan 3D mendapat fokus. Di Jelajah, X mengubah Sinar-X, L mengubah label, R mengatur ulang model, dan Escape melepas pilihan dan isolasi. Pada layar kecil, buka **Telusuri komponen** atau ubah tinggi panel lewat **Ringkas**, **Setengah**, dan **Penuh**.
 
 ## Verifikasi dan build
 
@@ -21,6 +23,8 @@ npx serve out
 ```
 
 Script build mengekspor file statis ke `out/`. Di Windows, gunakan `npx.cmd serve out` jika kebijakan PowerShell memblokir script `npx.ps1`. `pnpm test:browser` menjalankan Playwright terhadap build di `out/`. Konfigurasi QA memakai Edge yang tersedia di Windows, Chromium yang dipasang melalui `pnpm exec playwright install chromium`, atau executable yang ditentukan melalui `DALAM_QA_BROWSER`.
+
+GitHub Actions menjalankan typecheck, lint, pengujian unit, build statis, dan Playwright untuk setiap push dan pull request. [Workflow Quality checks](.github/workflows/quality.yml)
 
 Jalankan `node scripts/report-export.mjs` untuk ukuran JavaScript dari hasil build. Saat static server aktif, jalankan `node scripts/measure-viewer.mjs http://127.0.0.1:3000` untuk sampel frame Watch.
 

@@ -19,7 +19,7 @@ test('every static HTML route and discovery file is served with route metadata',
     expect(html, route).toContain('name="description"')
     expect(html, route).toContain('property="og:title"')
     expect(html, route).toContain('name="twitter:card" content="summary_large_image"')
-    expect(html, route).toContain('name="theme-color" content="#101216"')
+    expect(html, route).toContain('name="theme-color" content="#f8f8f7"')
   }
   const error = await request.get('/explore/missing/')
   expect(error.status()).toBe(404)
@@ -28,7 +28,7 @@ test('every static HTML route and discovery file is served with route metadata',
   for (const route of routes) expect(sitemap).toContain(`${route}</loc>`)
   expect(await (await request.get('/robots.txt')).text()).toContain('Sitemap:')
   const manifest = await (await request.get('/manifest.webmanifest')).json()
-  expect(manifest).toMatchObject({ name: 'DALAM', theme_color: '#101216' })
+  expect(manifest).toMatchObject({ name: 'DALAM', theme_color: '#f8f8f7' })
 })
 
 test('all new WebGL models render and support inspection', async ({ page }) => {
@@ -38,7 +38,7 @@ test('all new WebGL models render and support inspection', async ({ page }) => {
     await page.goto(`/explore/${slug}/`)
     await expect(page.getByRole('heading', { name: title, exact: true })).toBeVisible()
     await expect(page.locator('.viewport')).toHaveAttribute('data-status', 'ready', { timeout: 25000 })
-    await expect(page.getByText('Prototype model', { exact: true })).toBeVisible()
+    await expect(page.getByText(slug === 'heart' ? 'Anatomical reference' : 'Prototype model', { exact: true })).toBeVisible()
     const part = page.getByRole('treeitem').first()
     const name = await part.textContent()
     await part.click()
