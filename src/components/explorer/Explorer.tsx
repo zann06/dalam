@@ -15,6 +15,7 @@ import type { ExplorerMode } from './ViewerRoute'
 import { LearnMode } from './modes/LearnMode'
 import { AssemblyMode } from './modes/AssemblyMode'
 import { ChallengeMode } from './modes/ChallengeMode'
+import { routeSeconds } from '@/lib/motion'
 
 const modes = ['explore', 'learn', 'assembly', 'challenge'] as const
 
@@ -102,7 +103,11 @@ export function Explorer({ model, mode, navigateExplore }: { model: ModelDefinit
       if (shortcut === 'l') toggle('labels')
     }}>
       <div className="explorer-heading">
-        <RouteLink href={`/universe/${model.category}/${model.id}/`} className="back-link"><ArrowLeft size={16} /> Object details</RouteLink>
+        <RouteLink href={`/universe/${model.category}/${model.id}/`} className="back-link" beforeNavigate={() => {
+          if (!engine.current || !ready) return
+          engine.current.dollyOut()
+          return new Promise<void>((resolve) => window.setTimeout(resolve, routeSeconds * 340))
+        }}><ArrowLeft size={16} /> Object details</RouteLink>
         <h1>{model.title}</h1>
         <nav aria-label="Object modes" className="mode-nav">
           {modes.map((name) => {

@@ -38,7 +38,7 @@ export function AssemblyMode({ model, engine, ready }: ModeProps) {
     const viewer = engine.current
     if (!viewer || !ready) return
     viewer.setViewStateForMode()
-    viewer.setCamera()
+    viewer.frameMode('assembly')
     viewer.setExplosion(1, true)
     return () => { viewer.clearAssembly() }
   }, [engine, ready])

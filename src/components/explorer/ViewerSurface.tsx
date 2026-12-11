@@ -45,6 +45,7 @@ export default function ViewerSurface({ model, engine, onStatus, onProgress, onS
       try {
         viewer = new ViewerEngine(element, context, labels.current!, group, model, {
           select: onSelect, explosion: onExplosion, context: (lost) => onStatus(lost ? 'lost' : 'ready'),
+          fault: () => onStatus('error'),
         })
         engine.current = viewer
         onStatus('ready')
@@ -61,8 +62,8 @@ export default function ViewerSurface({ model, engine, onStatus, onProgress, onS
     }
   }, [model, engine, onStatus, onProgress, onSelect, onExplosion])
 
-  return <><canvas ref={canvas} className="viewer-canvas" tabIndex={0} aria-label="3D model viewport"
-    aria-describedby="camera-instructions" onKeyDown={(event) => {
+  return <><canvas ref={canvas} className="viewer-canvas" tabIndex={0}
+    aria-label="3D model viewport" aria-describedby="camera-instructions" onKeyDown={(event) => {
       const command = keyboard[event.key]
       if (!command || !engine.current) return
       event.preventDefault()

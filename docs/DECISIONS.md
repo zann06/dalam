@@ -19,3 +19,8 @@ Format: tanggal — keputusan — alasan.
 - 2026-12-11 — Uji kamera memeriksa upload matriks WebGL. Edge dengan SwiftShader yang dipaksakan memunculkan diagnostik readback dari driver. Gate lulus tanpa memaksakan backend software.
 - 2026-12-11 — Isolate menyembunyikan komponen lain. Label berprioritas pada komponen terpilih dan melewatkan kandidat bertumpuk atau terhalang. Sheet mobile mendukung tiga posisi via tombol dan gesture pada handle.
 - 2026-12-11 — Rute Explore, Learn dan Challenge berbagi layout atlas agar perubahan mode mempertahankan canvas. Typecheck me-refresh tipe rute sebelum `tsc --noEmit` agar perpindahan berkas layout tidak memakai tipe build sebelumnya.
+- 2026-12-11 — Smartphone, Human Heart, dan Flower menggunakan geometri DALAM dan ilustrasi vektor lokal. Geometri prosedural digabung menurut material di dalam satu komponen untuk mengurangi draw call sambil mempertahankan pemetaan ID.
+- 2026-12-11 — Hero memuat canvas hanya pada desktop yang mengizinkan motion. Poster tetap menjadi fallback dan rotasi berhenti ketika hero di luar viewport.
+- 2026-12-11 — `NEXT_PUBLIC_SITE_URL` memasok origin canonical dan discovery. Bawaan pengembangan memakai domain contoh. `NEXT_PUBLIC_BASE_PATH` mendukung hosting di subpath.
+- 2026-12-11 — Audit awal homepage menghasilkan Performance 80. Studi Watch pada hero disederhanakan dengan geometri yang dibatch dan material ringan. Fallback fade rute memakai Motion Mini untuk membatasi JavaScript awal.
+- 2026-12-11 — Prefetch menunggu intent pointer agar katalog tetap responsif pada kunjungan pertama. Pengaturan ini membawa skor homepage ke 98 di audit akhir. Jalur render viewer yang lulus QA dipertahankan setelah percobaan startup shader asinkron membuat pengujian browser tidak stabil.

@@ -4,6 +4,7 @@ import { Header, Footer } from '@/components/layout/Navigation'
 import { RouteMotion } from '@/components/layout/RouteMotion'
 import { asset } from '@/lib/assets'
 import { motionEase, reducedSeconds, routeSeconds } from '@/lib/motion'
+import { routeMetadata, siteUrl } from '@/lib/seo'
 import '@/styles/globals.css'
 import '@/styles/explorer.css'
 
@@ -12,9 +13,9 @@ const body = localFont({ src: '../styles/fonts/inter.woff2', variable: '--font-b
 const mono = localFont({ src: '../styles/fonts/mono.woff2', variable: '--font-mono', weight: '400', display: 'swap' })
 
 export const metadata: Metadata = {
+  ...routeMetadata('DALAM', 'Explore the structures, systems, and hidden layers behind everything around you.', '/'),
   title: { default: 'DALAM — Everything has a story inside', template: '%s | DALAM' },
-  description: 'Explore the structures, systems, and hidden layers behind everything around you.',
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://dalam.example'),
+  metadataBase: siteUrl,
   icons: {
     icon: [{ url: asset('/favicon.ico'), sizes: '16x16 32x32 48x48' }, { url: asset('/icon.svg'), type: 'image/svg+xml' }],
     apple: asset('/apple-touch-icon.png'),

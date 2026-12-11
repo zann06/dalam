@@ -1,10 +1,10 @@
-import type { Metadata } from 'next'
 import { UniverseCard } from '@/components/catalog/UniverseCard'
 import { ObjectCard } from '@/components/catalog/ObjectCard'
 import { models } from '@/data/models'
 import { categoryIds } from '@/data/universes'
+import { routeMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = { title: 'Universe', description: 'Explore Human, Technology, Engineering, and Nature in the DALAM atlas.' }
+export const metadata = routeMetadata('Universe', 'Explore Human, Technology, Engineering, and Nature in the DALAM atlas.', '/universe/')
 
 export default function UniversePage() {
   return (

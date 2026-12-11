@@ -1,11 +1,9 @@
-import type { Metadata } from 'next'
 import { Mark } from '@/components/brand/Mark'
 import { Wordmark } from '@/components/brand/Wordmark'
+import { models } from '@/data/models'
+import { routeMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'About',
-  description: 'About DALAM, its explorer, its sliced typographic identity, and asset credits.',
-}
+export const metadata = routeMetadata('About', 'About DALAM, its explorer, its sliced typographic identity, and asset credits.', '/about/')
 
 export default function About() {
   return (
@@ -25,6 +23,18 @@ export default function About() {
       <section className="section">
         <h2>Artwork and fonts</h2>
         <p>The mechanical watch cutaway is an original DALAM illustration. Space Grotesk, Inter, and IBM Plex Mono are distributed under the SIL Open Font License.</p>
+      </section>
+      <section className="section">
+        <h2>Model credits</h2>
+        <div className="credit-list">
+          {models.map((model) => <article key={model.id}>
+            <h3>{model.title}</h3>
+            {!model.assetUrl && <p className="eyebrow">PROTOTYPE MODEL</p>}
+            {model.assetCredits.map((credit) => <p key={credit.source}>
+              {credit.attribution}. {credit.license}.{credit.url && <> <a href={credit.url}>Asset source</a>.</>}
+            </p>)}
+          </article>)}
+        </div>
       </section>
     </main>
   )

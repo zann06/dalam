@@ -42,7 +42,7 @@ export function ComponentTree({ model, view, query, selected, select, toggleLaye
           nodes[next]?.focus()
         }}>
           {matches.map((part) => {
-            const hidden = !part.visible || !view.layers.has(part.layerId) || view.hidden.has(part.id) || (view.isolated && view.isolated !== part.id)
+            const hidden = !view.layers.has(part.layerId) || view.hidden.has(part.id) || (view.isolated && view.isolated !== part.id)
             return <li role="none" key={part.id}><button type="button" role="treeitem" aria-selected={selected === part.id}
               tabIndex={tabStop === part.id ? 0 : -1} onFocus={() => setFocused(part.id)} onClick={() => select(part.id)}>
               {part.name}{hidden && <span className="part-hidden"> Hidden</span>}

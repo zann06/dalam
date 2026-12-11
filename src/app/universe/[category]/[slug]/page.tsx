@@ -6,6 +6,7 @@ import { RouteLink } from '@/components/layout/RouteMotion'
 import { getModel, models } from '@/data/models'
 import { universes } from '@/data/universes'
 import { asset } from '@/lib/assets'
+import { routeMetadata } from '@/lib/seo'
 
 type Props = { params: Promise<{ category: string; slug: string }> }
 export const dynamicParams = false
@@ -14,7 +15,7 @@ export function generateStaticParams() { return models.map(({ id, category }) =>
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category, slug } = await params
   const model = getModel(slug)
-  return model?.category === category ? { title: model.title, description: model.summary } : {}
+  return model?.category === category ? routeMetadata(model.title, model.summary, `/universe/${category}/${slug}/`) : {}
 }
 
 export default async function ObjectPage({ params }: Props) {

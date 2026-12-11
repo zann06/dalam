@@ -1,0 +1,89 @@
+
+> dalam@1.0.0 typecheck C:\project\DALAM
+> next typegen && tsc --noEmit
+
+Generating route types...
+✓ Types generated successfully
+
+> dalam@1.0.0 lint C:\project\DALAM
+> eslint . --max-warnings 0
+
+
+> dalam@1.0.0 test C:\project\DALAM
+> vitest run
+
+
+ RUN  v4.1.12 C:/project/DALAM
+
+
+ Test Files  9 passed (9)
+      Tests  20 passed (20)
+   Start at  16:10:45
+   Duration  3.03s (transform 2.07s, setup 0ms, import 8.39s, tests 888ms, environment 4ms)
+
+
+> dalam@1.0.0 build C:\project\DALAM
+> next build && node scripts/normalize-export.mjs
+
+▲ Next.js 16.5.1 (Turbopack)
+✓ Running next.config.ts took 353ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 5.3s
+  Running TypeScript ...
+  Finished TypeScript in 12.6s ...
+  Collecting page data using 11 workers ...
+  Generating static pages using 11 workers (0/28) ...
+  Generating static pages using 11 workers (7/28)
+  Generating static pages using 11 workers (14/28)
+  Generating static pages using 11 workers (21/28)
+✓ Generating static pages using 11 workers (28/28) in 2.3s
+  Finalizing page optimization ...
+
+Route (app)
+┌ ○ /
+├ ○ /_not-found
+├ ○ /about
+├   /challenge/[slug]
+│ ├ ● /challenge/watch
+│ ├ ● /challenge/smartphone
+│ ├ ● /challenge/heart
+│ └ ● /challenge/flower
+├   /explore/[slug]
+│ ├ ● /explore/watch
+│ ├ ● /explore/smartphone
+│ ├ ● /explore/heart
+│ └ ● /explore/flower
+├   /learn/[slug]
+│ ├ ● /learn/watch
+│ ├ ● /learn/smartphone
+│ ├ ● /learn/heart
+│ └ ● /learn/flower
+├ ○ /manifest.webmanifest
+├ ○ /robots.txt
+├ ○ /sitemap.xml
+├ ○ /universe
+├   /universe/[category]
+│ ├ ● /universe/human
+│ ├ ● /universe/technology
+│ ├ ● /universe/engineering
+│ └ ● /universe/nature
+└   /universe/[category]/[slug]
+  ├ ● /universe/engineering/watch
+  ├ ● /universe/technology/smartphone
+  ├ ● /universe/human/heart
+  └ ● /universe/nature/flower
+
+
+○  (Static)  prerendered as static content
+●  (SSG)     prerendered as static HTML (uses generateStaticParams)
+
+Normalized 23 static RSC segment paths for Windows.
+
+> dalam@1.0.0 test:browser C:\project\DALAM
+> playwright test
+
+
+Running 12 tests using 2 workers
+············
+  12 passed (1.1m)

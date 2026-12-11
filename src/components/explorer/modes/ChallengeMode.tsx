@@ -8,7 +8,9 @@ function shuffle<T>(items: readonly T[]) {
   const options = [...items]
   for (let index = options.length - 1; index > 0; index--) {
     const other = Math.floor(Math.random() * (index + 1))
-    ;[options[index], options[other]] = [options[other], options[index]]
+    const choice = options[index]
+    options[index] = options[other]
+    options[other] = choice
   }
   return options
 }
@@ -35,7 +37,7 @@ export function ChallengeMode({ model, engine, ready }: ModeProps) {
     engine.current?.setViewStateForMode()
     engine.current?.setSelected(question?.targetComponentId ?? null)
     engine.current?.setExplosion(question?.targetComponentId ? .9 : .42, true)
-    engine.current?.setCamera()
+    engine.current?.frameMode('challenge')
   }, [engine, question, ready])
 
   const choose = (option: string) => {

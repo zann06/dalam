@@ -2,9 +2,13 @@ import Image from 'next/image'
 import { ArrowDown, ArrowRight, ScanLine } from 'lucide-react'
 import { RouteLink as Link } from '@/components/layout/RouteMotion'
 import { UniverseCard } from '@/components/catalog/UniverseCard'
+import { ObjectCard } from '@/components/catalog/ObjectCard'
 import { categoryIds } from '@/data/universes'
+import { models } from '@/data/models'
+import { watch } from '@/data/models/watch'
 import { asset } from '@/lib/assets'
 import { Intro, ReplayIntro } from './Intro'
+import { HeroModel } from './HeroModel'
 
 const modes = [
   ['Explore', 'Separate the layers, rotate the object, and inspect each part.'],
@@ -28,9 +32,12 @@ export function Home() {
             </div>
           </div>
           <figure className="hero-figure">
-            <Image src={asset('/images/watch-cutaway.webp')} width={720} height={747} priority
-              alt="Exploded illustration of a mechanical watch, with the crystal, dial, gears, movement and case on separate layers" />
-            <figcaption><span>Mechanical Watch</span><span>Exploded illustration</span></figcaption>
+            <div className="hero-art">
+              <Image src={asset('/images/watch-cutaway.webp')} width={720} height={747} preload
+                alt="Exploded illustration of a mechanical watch, with the crystal, dial, gears, movement and case on separate layers" />
+              <HeroModel />
+            </div>
+            <figcaption><span>Mechanical Watch</span><span>Prototype study</span></figcaption>
           </figure>
         </section>
         <section id="universe" className="site-container section">
@@ -47,6 +54,10 @@ export function Home() {
             <p>A wound spring, a train of gears, and an oscillating balance turn stored energy into measured time.</p>
             <Link href="/universe/engineering/watch/" className="button secondary featured-link">View Mechanical Watch <ArrowRight size={16} /></Link>
           </div>
+        </section>
+        <section className="site-container section" aria-labelledby="more-objects">
+          <h2 id="more-objects">More objects</h2>
+          <div className="object-grid">{models.filter(({ id }) => id !== watch.id).map((model) => <ObjectCard key={model.id} model={model} />)}</div>
         </section>
         <section id="how-it-works" className="site-container section">
           <h2>How it works</h2>

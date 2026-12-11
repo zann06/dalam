@@ -1,16 +1,16 @@
 # QA CHECKLIST  (✅ lulus / ❌ gagal / ⏳ belum diuji) — tulis bukti/cara verifikasi di samping tiap item
 ## Routes
-- ⏳ / · ⏳ /universe · ⏳ /universe/[category] · ⏳ /explore/[slug] · ⏳ /learn/[slug] · ⏳ /challenge/[slug] · ⏳ /about · ⏳ 404
+- ✅ `/`, `/universe/`, empat kategori dan detail objek, `/explore/[slug]/`, `/learn/[slug]/`, `/challenge/[slug]/`, `/about/`, Assembly query dan 404. [Respons HTTP](qa/static-export.log).
 ## Viewer
-- ⏳ model load · ⏳ mesh->metadata · ⏳ select/highlight · ⏳ explode slider · ⏳ assemble restore exact
-- ⏳ orbit · ⏳ pan · ⏳ zoom · ⏳ hide/show · ⏳ isolate · ⏳ X-Ray + restore · ⏳ labels · ⏳ layers · ⏳ reset
+- ✅ Empat model prosedural termuat. Registry, select/highlight, lerp dan slerp, endpoint Assemble, orbit, pan, zoom, hide/show, isolate, X-Ray, label, layer, reset. Bukti Vitest dan `qa/viewer.spec.ts` serta `qa/production.spec.ts`.
+- ⏳ GLB berlisensi dan QA aset final.
 ## Modes
-- ⏳ Learn prev/next + progress · ⏳ Assembly validate/hint/reset/retry · ⏳ Challenge score/explanation/retry
+- ✅ Learn previous/next, progress resume, Assembly validate/hint/reset/retry, dan Challenge score/explanation/retry. Uji end-to-end Watch di `qa/modes.spec.ts`.
 ## Quality
-- ⏳ progress persist (refresh) · ⏳ storage unavailable fallback · ⏳ mobile bottom sheet · ⏳ reduced motion
-- ⏳ WebGL off fallback · ⏳ keyboard nav + focus ring · ⏳ intro skip + tidak berulang · ⏳ no console errors
+- ✅ Persist setelah refresh, fallback storage, bottom sheet, reduced motion, WebGL off dan context restore, shortcut keyboard, skip/replay intro, serta pemeriksaan error konsol dalam alur uji.
+- ⏳ Pengujian layar sentuh fisik dan GPU mobile fisik.
 ## Build
-- ⏳ typecheck · ⏳ lint · ⏳ test · ⏳ build
+- ✅ Typecheck, lint, unit test dan static build. [Output Phase 6](qa/phase-6.log).
 
 ## Phase 1 · 2026-12-11
 
@@ -48,3 +48,15 @@
 - ✅ Challenge Watch, delapan soal, skor, feedback, retry dan best score setelah reload. Jalur teks diuji dengan WebGL mati.
 - ✅ Penyimpanan lokal key berversi dan fallback jika gagal. `src/lib/progress.test.ts`.
 - ✅ `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:browser`. [Output asli](qa/phase-5.log).
+
+## Phase 6 · 2026-12-11
+
+- ✅ Smartphone, Human Heart, dan Flower memuat scene, memperlihatkan badge prototype, memilih komponen, dan berpindah antara assembled dan exploded. Vitest memeriksa pemetaan mesh ke seluruh komponen.
+- ✅ Metadata title/description, Open Graph, Twitter card, theme-color, sitemap, robots, manifest dan 404. `qa/production.spec.ts` dan [uji npx serve out](qa/static-export.log).
+- ✅ Simulasi WebGL context lost/restored dan arah balik viewport ke detail objek. Logo SVG di 16, 48, 96, 120, 250, dan 400 px. Hero menyimpan node canvas ketika intro menutup.
+- ✅ Learn tetap berjalan ketika pembacaan localStorage diblokir.
+- ✅ Lighthouse 13.8.0 desktop pada Edge menghasilkan Performance 98 untuk homepage dan Accessibility 100 pada homepage serta semua sampel Watch. [Audit](qa/lighthouse.log).
+- ❌ Watch belum konsisten mencapai Performance 85. Tiga skor desktop adalah 75, 89, dan 81.
+- ✅ Sampel 1,8 detik dari draw WebGL Watch mencapai sekitar 120 fps pada desktop dan emulasi viewport mobile. [Bukti](qa/viewer-fps.log).
+- ⏳ Frame rate pada perangkat mobile fisik. Ukuran dan lisensi GLB final masih tertunda.
+- ✅ `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:browser`. [Output asli](qa/phase-6.log).

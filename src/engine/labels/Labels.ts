@@ -30,14 +30,18 @@ export class Labels {
 
   render(camera: PerspectiveCamera, width: number, height: number, active: boolean, selected: string | null, xray: boolean) {
     this.drawn.length = 0
-    for (const label of this.entries) label.element.hidden = true
-    if (!active) return
-    const featured = this.entries.find((entry) => entry.id === selected)
-    const limit = width < 540 ? 3 : 8
-    if (featured) this.place(featured, camera, width, height, xray)
+    if (active) {
+      const featured = this.entries.find((entry) => entry.id === selected)
+      const limit = width < 540 ? 3 : 8
+      if (featured) this.place(featured, camera, width, height, xray)
+      for (const entry of this.entries) {
+        if (this.drawn.length >= limit) break
+        if (entry !== featured) this.place(entry, camera, width, height, xray)
+      }
+    }
     for (const entry of this.entries) {
-      if (this.drawn.length >= limit) break
-      if (entry !== featured) this.place(entry, camera, width, height, xray)
+      const visible = this.drawn.includes(entry)
+      if (entry.element.hidden === visible) entry.element.hidden = !visible
     }
   }
 
@@ -47,8 +51,8 @@ export class Labels {
     if (this.cameraSpace.copy(this.world).applyMatrix4(camera.matrixWorldInverse).z >= 0) return
     this.projected.copy(this.world).project(camera)
     if (Math.abs(this.projected.z) > 1) return
-    const x = (this.projected.x + 1) * width / 2
-    const y = (1 - this.projected.y) * height / 2
+    const x = Math.round((this.projected.x + 1) * width / 2)
+    const y = Math.round((1 - this.projected.y) * height / 2)
     if (x < 0 || x + entry.width >= width || y < 30 || y > height - 15) return
     if (this.drawn.some((other) => Math.abs(other.y - y) < 25 && x < other.x + other.width && other.x < x + entry.width)) return
 
@@ -65,10 +69,11 @@ export class Labels {
       if (blocker && this.registry.owner(blocker.object) !== entry.id) return
     }
 
-    entry.x = x
-    entry.y = y
-    entry.element.style.transform = `translate3d(${Math.round(x)}px, ${Math.round(y)}px, 0)`
-    entry.element.hidden = false
+    if (entry.x !== x || entry.y !== y) {
+      entry.x = x
+      entry.y = y
+      entry.element.style.transform = `translate3d(${x}px, ${y}px, 0)`
+    }
     this.drawn.push(entry)
   }
 

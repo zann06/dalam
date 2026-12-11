@@ -12,11 +12,17 @@ import { RaycastSelection } from '../selection/RaycastSelection'
 import { Labels } from '../labels/Labels'
 import { initialView, updateVisibility, type ViewState } from '../visibility/viewState'
 import { PlacementGuide } from '../assembly/PlacementGuide'
+import { checkExploded } from '../registry/checkExploded'
 
 type CameraCommand = 'left' | 'right' | 'up' | 'down' | 'zoom-in' | 'zoom-out' | 'pan-left' | 'pan-right' | 'pan-up' | 'pan-down'
 type Animation = { from: number; to: number; started: number }
 type CameraMovement = { destination: Vector3; target: Vector3; started: number; from: Vector3; origin: Vector3 }
-type Callbacks = { select: (id: string | null) => void; explosion: (amount: number) => void; context: (lost: boolean) => void }
+type Callbacks = {
+  select: (id: string | null) => void
+  explosion: (amount: number) => void
+  context: (lost: boolean) => void
+  fault: () => void
+}
 
 const duration = routeSeconds * 1000
 const ease = (t: number) => 1 - (1 - t) ** 3
@@ -93,6 +99,7 @@ export class ViewerEngine {
     this.observer = new ResizeObserver(this.resize)
     this.observer.observe(canvas)
     this.resize()
+    if (process.env.NODE_ENV === 'development') checkExploded(this.registry, model, this.camera)
     if (!this.reduced) this.moveCamera(this.home, this.center)
   }
 
@@ -130,7 +137,13 @@ export class ViewerEngine {
       if (t >= 1) this.cameraMovement = undefined
     }
     this.controls.update()
-    this.renderer.render(this.scene, this.camera)
+    try {
+      this.renderer.render(this.scene, this.camera)
+    } catch {
+      this.paused = true
+      this.callbacks.fault()
+      return
+    }
     this.labels.render(this.camera, this.width, this.height, this.view.labels, this.selected, this.view.xray)
     if (this.animation || this.cameraMovement) this.invalidate()
   }
@@ -204,6 +217,20 @@ export class ViewerEngine {
   setCamera(position?: Vector, target?: Vector) {
     this.moveCamera(position ? new Vector3(...position) : this.home, target ? new Vector3(...target) : this.center)
   }
+
+  frameMode(mode: 'assembly' | 'challenge') {
+    const distance = mode === 'assembly' ? 1.16 : 1.07
+    const yaw = mode === 'assembly' ? -.22 : .17
+    const position = this.home.clone().sub(this.center).multiplyScalar(distance)
+      .applyAxisAngle(new Vector3(0, 1, 0), yaw).add(this.center)
+    this.moveCamera(position, this.center)
+  }
+
+  dollyOut() {
+    const away = this.camera.position.clone().lerp(this.controls.target, -.23)
+    this.moveCamera(away, this.controls.target.clone())
+  }
+
 
   private readonly stopCameraMovement = () => { this.cameraMovement = undefined }
 

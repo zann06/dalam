@@ -5,6 +5,7 @@ import { RouteLink } from '@/components/layout/RouteMotion'
 import { ObjectCard } from '@/components/catalog/ObjectCard'
 import { models } from '@/data/models'
 import { categoryIds, isCategory, universes } from '@/data/universes'
+import { routeMetadata } from '@/lib/seo'
 
 type Props = { params: Promise<{ category: string }> }
 export const dynamicParams = false
@@ -12,7 +13,7 @@ export function generateStaticParams() { return categoryIds.map((category) => ({
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category } = await params
-  return isCategory(category) ? { title: universes[category].name, description: universes[category].detail } : {}
+  return isCategory(category) ? routeMetadata(universes[category].name, universes[category].detail, `/universe/${category}/`) : {}
 }
 
 export default async function CategoryPage({ params }: Props) {

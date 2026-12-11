@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 747">
+<defs><linearGradient id="copper" x1=".1" y1="0" x2=".9" y2="1"><stop stop-color="#e9aa82"/><stop offset=".55" stop-color="#a85d42"/><stop offset="1" stop-color="#4d2d29"/></linearGradient><linearGradient id="sage" x2=".8" y2="1"><stop stop-color="#bbc5ad"/><stop offset="1" stop-color="#4c594e"/></linearGradient><radialGradient id="ambient"><stop stop-color="#393431"/><stop offset="1" stop-color="#101216" stop-opacity="0"/></radialGradient></defs>
+<rect width="720" height="747" fill="#101216"/><ellipse cx="360" cy="374" rx="345" ry="350" fill="url(#ambient)"/>
+<g fill="none" stroke="#a8b4a0" stroke-opacity=".24"><circle cx="360" cy="374" r="267" stroke-dasharray="2 7"/><path d="M39 374h642M360 43v660" stroke-dasharray="4 7"/></g>
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M368 307c14-45 10-126 51-160 43-35 115 11 104 63" stroke="#5c362c" stroke-width="64"/><path d="M368 307c14-45 10-126 51-160 43-35 115 11 104 63" stroke="url(#copper)" stroke-width="55"/>
+<path d="M438 145l-5-44m33 40 12-46m20 61 22-37" stroke="url(#copper)" stroke-width="20"/>
+<path d="M261 385c-34-77-14-144-40-205" stroke="#45554a" stroke-width="56"/><path d="M261 385c-34-77-14-144-40-205" stroke="url(#sage)" stroke-width="45"/>
+<path d="M339 340c-5-42-5-70 38-94 42-23 74-14 111-4m-114 4c-62-39-102-26-136-12" stroke="#475248" stroke-width="53"/><path d="M339 340c-5-42-5-70 38-94 42-23 74-14 111-4m-114 4c-62-39-102-26-136-12" stroke="url(#sage)" stroke-width="42"/>
+</g>
+<path d="M287 319c-51-45-105-17-111 38-7 58 40 99 111 86 34-7 56-34 45-64-8-26-19-39-45-60Z" fill="url(#sage)" stroke="#c2cbb5" stroke-width="2"/>
+<path d="M388 329c47-42 111-34 128 14 19 55-15 109-80 116-54 6-93-21-81-60 10-34 8-47 33-70Z" fill="url(#copper)" stroke="#e9ab8b" stroke-width="2"/>
+<path d="M280 438c-37-45-101-40-127 1-30 48 28 101 66 127 38 26 129 62 170 74-12-70-30-133-109-202Z" fill="url(#sage)" stroke="#a8b4a0" stroke-width="3"/>
+<path d="M408 426c52-25 112-31 138 5 42 57-57 193-134 225-67-16-116-103-107-150 6-34 56-58 103-80Z" fill="url(#copper)" stroke="#d58a5b" stroke-width="3"/>
+<path d="M356 461c-17 45 7 113 58 163 51-39 109-118 96-161-12-40-62-31-104-7-22 13-42 15-50 5Z" fill="#251e20" stroke="#e0a47b" stroke-width="3"/>
+<path d="M411 621c-15-50-18-111 13-151m-26 95c-9-22-19-34-34-47m40 74c29-18 44-43 55-62" fill="none" stroke="#a86c53" stroke-width="4"/>
+<g fill="none" stroke="#d58a5b" stroke-opacity=".77"><path d="M238 272h-94l-51-30H38M511 359h78l39-29h49M420 578h130l42 37h65"/><circle cx="238" cy="272" r="4"/><circle cx="511" cy="359" r="4"/><circle cx="420" cy="578" r="4"/></g></svg>

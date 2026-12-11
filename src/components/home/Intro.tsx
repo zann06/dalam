@@ -9,7 +9,10 @@ const replayEvent = 'dalam:replay-intro'
 let seen = false
 
 export function ReplayIntro() {
-  return <button type="button" className="button secondary" onClick={() => window.dispatchEvent(new Event(replayEvent))}>Replay intro</button>
+  return <button type="button" className="button secondary" onClick={() => {
+    window.scrollTo({ top: 0, behavior: 'instant' })
+    window.dispatchEvent(new Event(replayEvent))
+  }}>Replay intro</button>
 }
 
 export function Intro() {
@@ -84,6 +87,8 @@ export function Intro() {
         timeline.add(element.querySelector('.intro-rule')!, { scaleX: [0, 1], opacity: [0, 1], duration: lifespan * 0.2 })
           .add(logo.current!, { opacity: [0, 1], duration: lifespan * 0.28 }, lifespan * 0.13)
           .add(element.querySelector('.intro-tagline')!, { opacity: [0, 1], duration: lifespan * 0.2 }, lifespan * 0.42)
+          .add(element.querySelector('.intro-surface-top')!, { clipPath: ['inset(0% 0% 0% 0%)', 'inset(0% 0% 28% 0%)'], duration: lifespan * 0.22 }, lifespan * 0.66)
+          .add(element.querySelector('.intro-surface-bottom')!, { clipPath: ['inset(0% 0% 0% 0%)', 'inset(28% 0% 0% 0%)'], duration: lifespan * 0.22 }, lifespan * 0.66)
         stop = () => timeline.cancel()
       })
     }

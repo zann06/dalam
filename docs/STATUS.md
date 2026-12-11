@@ -1,12 +1,33 @@
 # STATUS
-## Selesai (dengan bukti)
-(kosong)
-## Belum selesai
-(semua)
-## Known limitations
-- Model masih prototype sampai GLB berlisensi ditambahkan
-## Hasil terakhir
-typecheck: - | lint: - | test: - | build: -
+
+## Ringkasan produksi
+
+| Fitur | Status | Bukti |
+| --- | --- | --- |
+| Homepage, brand, intro, katalog, detail objek, dan 404 | ✅ | Playwright menguji navigasi, preferensi reduced motion, skip dan replay, ukuran logo, serta kontinuitas canvas hero. |
+| Explorer dan empat mode | ✅ | Watch diuji dari pemilihan mesh sampai Assemble, termasuk semua kontrol viewport. Learn, Assembly, dan Challenge diuji end-to-end pada Watch. Model tambahan memakai pipeline yang sama dan masing-masing dibuka, dipilih, diexplode, serta dirakit kembali di browser. |
+| Penyimpanan lokal dan fallback | ✅ | Progress dilanjutkan setelah reload. Uji mencakup storage diblokir, WebGL mati, dan pemulihan context. |
+| Ekspor dan discovery | ✅ | `npx serve out` mengembalikan 200 untuk 23 halaman, empat URL Assembly, dan tiga berkas discovery. URL dibangkitkan melalui static export, dengan 404 tematik untuk URL invalid. |
+| GLB berlisensi | ⏳ | Keempat model memakai geometri edukasi prosedural dan dilabeli `PROTOTYPE MODEL`. Penyediaan, verifikasi lisensi, dan QA GLB final masih tertunda. |
+| Deploy ke host publik | ⏳ | Panduan deploy statis tersedia di [README](../README.md). Origin produksi ditentukan melalui `NEXT_PUBLIC_SITE_URL`. |
+
+Gate akhir lulus dengan 20 unit test dan 12 uji browser Edge. [Output asli](qa/phase-6.log) dan [pemeriksaan HTTP serta ukuran bundle](qa/static-export.log).
+
+## Pengukuran build akhir
+
+| Halaman | Performance Lighthouse desktop | Accessibility | JavaScript awal |
+| --- | --- | --- | --- |
+| Homepage | 98 | 100 | 597,1 KiB mentah, 187,1 KiB gzip |
+| Explorer Watch | 81 median dari 75, 89, dan 81 | 100 pada tiga run | 745,7 KiB mentah, 231,8 KiB gzip |
+
+Total JavaScript yang diterbitkan adalah 1.571,1 KiB mentah dan 456,4 KiB gzip. LCP terukur 0,6–0,8 detik dan CLS 0. Target Performance 85 masih terbuka untuk explorer Watch. [Audit Lighthouse](qa/lighthouse.log).
+
+Sampel Watch dengan interaksi zoom kontinu di Edge headless mencapai sekitar 120 fps pada viewport desktop 1440×900 dan emulasi mobile 390×844. Pengukuran berlangsung 1,8 detik per viewport. [Sampel frame](qa/viewer-fps.log).
+
+## Batasan
+
+- Geometri Watch, Smartphone, Human Heart, dan Flower disederhanakan untuk pembelajaran. Assembly menilai jarak terhadap target dan urutan opsional. GLB final, verifikasi lisensi, dan pengujian model final masih tertunda.
+- Chrome/Edge headless dipakai untuk QA interaktif. Perangkat mobile fisik serta deployment pada keempat host belum diuji.
 
 ## Phase 1 · 2026-12-11
 
@@ -58,3 +79,15 @@ Typecheck, lint, 11 unit test, build, dan 5 uji Edge lulus. [Output Phase 4](qa/
 | Penyimpanan versi v1 | ✅ | Vitest menguji parsing, record parsial, read/write dan storage yang melempar error. |
 
 Typecheck, lint, 16 unit test, build, dan 7 uji Edge lulus. [Output Phase 5](qa/phase-5.log).
+
+## Phase 6 · 2026-12-11
+
+| Fitur | Status | Bukti |
+| --- | --- | --- |
+| Smartphone, Human Heart, Flower | ✅ | Scene, pemetaan mesh, seleksi, explode/assemble, dan badge prototype teruji. |
+| Transisi, assets brand, dan fallback | ✅ | Browser menguji canvas hero ketika intro selesai, logo pada enam ukuran, dua arah detail–explorer, context lost/restored, dan kegagalan localStorage. |
+| SEO dan static export | ✅ | 23 halaman dan empat URL Assembly berhasil dimuat, sitemap/robots/manifest tersedia, dan URL invalid mengembalikan 404. |
+| Accessibility ≥95 | ✅ | Lighthouse desktop menghasilkan 100 pada homepage dan semua sampel Watch. |
+| Performance ≥85 untuk Watch | ❌ | Sampel build yang sama menghasilkan 75, 89 dan 81. Median 81. |
+
+Typecheck, lint, 20 unit test, build, dan 12 uji Edge lulus. [Output Phase 6](qa/phase-6.log).
