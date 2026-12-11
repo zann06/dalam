@@ -7,11 +7,12 @@ const origin = 'http://127.0.0.1:4173'
 
 export default defineConfig({
   testDir: './qa',
+  workers: 2,
   outputDir: '.qa/playwright',
   use: {
     ...devices['Desktop Chrome'],
     baseURL: origin,
-    launchOptions: { executablePath: browser },
+    launchOptions: { executablePath: browser, args: ['--enable-unsafe-swiftshader'] },
   },
   webServer: {
     command: 'node node_modules/serve/build/main.js out -l tcp://127.0.0.1:4173 --no-clipboard',

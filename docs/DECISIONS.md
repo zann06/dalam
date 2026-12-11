@@ -14,3 +14,6 @@ Format: tanggal — keputusan — alasan.
 - 2026-12-11 — Tambahkan `/universe/[category]/[slug]/` sebagai detail objek publik yang menjembatani katalog dengan explorer. Halaman memuat deskripsi dan daftar komponen bahkan sebelum viewer dimuat.
 - 2026-12-11 — Gunakan View Transitions API untuk perpindahan antarrute di browser yang mendukungnya, dengan Motion sebagai fallback. Snapshot kartu dan viewport memakai nama per objek. Elemen route lama dilepas dari snapshot berikutnya untuk menghindari duplikasi nama.
 - 2026-12-11 — Metadata Watch memakai 10 bagian. Mainspring dan barrel dikelompokkan sebagai satu komponen sesuai ilustrasi konsep. Peta dan istilah jam mengacu pada [Fondation Haute Horlogerie](https://www.hautehorlogerie.org/en/watches-and-culture/library/how-does-a-mechanical-watch-work).
+- 2026-12-11 — Viewer memakai Three.js dan `OrbitControls` langsung. Renderer dijadwalkan saat diperlukan. Interpolasi dan pembaruan slider saat animasi berlangsung di luar render React.
+- 2026-12-11 — Loader menerima GLB lokal dan decoder Meshopt dari paket Three.js. Node GLB dipetakan memakai nama asli yang dipertahankan oleh GLTFLoader. Watch memakai geometri prosedural DALAM.
+- 2026-12-11 — Uji kamera memeriksa upload matriks WebGL. Edge dengan SwiftShader yang dipaksakan memunculkan diagnostik readback dari driver. Gate lulus tanpa memaksakan backend software.

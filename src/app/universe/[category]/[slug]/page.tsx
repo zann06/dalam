@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
 import { RouteLink } from '@/components/layout/RouteMotion'
 import { getModel, models } from '@/data/models'
 import { universes } from '@/data/universes'
@@ -30,6 +30,7 @@ export default async function ObjectPage({ params }: Props) {
           <p className="eyebrow">{model.components.length} COMPONENTS · {model.layers.length} LAYERS</p>
           <h1>{model.title}</h1>
           <p className="hero-description">{model.summary}</p>
+          <RouteLink href={`/explore/${model.id}/`} className="button primary featured-link">Open explorer <ArrowRight size={16} /></RouteLink>
         </div>
         <div className="object-visual" style={{ viewTransitionName: `object-${model.id}` }}>
           <Image src={asset(model.thumbnail as `/${string}`)} alt={`Cutaway illustration of ${model.title}`} width={720} height={747} />

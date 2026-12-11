@@ -2,8 +2,8 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { AnimatePresence, motion, useIsPresent, useReducedMotion } from 'motion/react'
-import { useLayoutEffect, type ComponentProps, type ReactNode } from 'react'
+import { useAnimate, useReducedMotion } from 'motion/react'
+import { useLayoutEffect, useRef, type ComponentProps, type ReactNode } from 'react'
 import { motionEase, reducedSeconds, routeSeconds } from '@/lib/motion'
 
 let completeNavigation: (() => void) | undefined
@@ -37,22 +37,22 @@ export function RouteLink({ href, onNavigate, ...props }: ComponentProps<typeof 
   }} />
 }
 
-function Frame({ children }: { children: ReactNode }) {
-  const present = useIsPresent()
-  const reduced = useReducedMotion()
-  const native = typeof window !== 'undefined' && document.documentElement.dataset.routeTransition === 'native'
-  return (
-    <motion.div className={present ? 'route-frame' : 'route-frame route-leaving'}
-      aria-hidden={present ? undefined : true} inert={!present}
-      initial={{ opacity: native ? 1 : 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      transition={{ duration: native ? 0 : reduced ? reducedSeconds : routeSeconds, ease: motionEase }}>
-      {children}
-    </motion.div>
-  )
-}
-
 export function RouteMotion({ children }: { children: ReactNode }) {
   const pathname = usePathname()
-  useLayoutEffect(() => { completeNavigation?.() }, [pathname])
-  return <div className="route-stack"><AnimatePresence initial={false}><Frame key={pathname}>{children}</Frame></AnimatePresence></div>
+  const previous = useRef(pathname)
+  const [scope, animate] = useAnimate<HTMLDivElement>()
+  const reduced = useReducedMotion()
+  useLayoutEffect(() => {
+    const changed = previous.current !== pathname
+    previous.current = pathname
+    completeNavigation?.()
+    if (changed && document.documentElement.dataset.routeTransition !== 'native') {
+      const element = scope.current
+      const controls = animate(element, { opacity: [0.35, 1] }, {
+        duration: reduced ? reducedSeconds : routeSeconds, ease: motionEase,
+      })
+      return () => { controls.stop(); element.style.opacity = '' }
+    }
+  }, [pathname, animate, reduced, scope])
+  return <div ref={scope} className="route-stack">{children}</div>
 }

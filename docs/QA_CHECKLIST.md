@@ -25,3 +25,12 @@
 - ✅ `/universe`, keempat `/universe/[category]`, `/universe/engineering/watch`, 404 tematik, dan link katalog ke detail. Bukti `qa/catalog.spec.ts` pada static export.
 - ✅ Validasi konten termasuk referensi rusak dan duplikasi nama node. Bukti `src/data/schema.test.ts`.
 - ✅ `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:browser`. [Output asli](qa/phase-2.log).
+
+## Phase 3 · 2026-12-11
+
+- ✅ `/explore/watch/` dan transisi dari detail objek. Uji membuka WebGL, memilih mesh dan komponen teks, mencari, deselect, menggerakkan slider dan Assemble.
+- ✅ Orbit, pan, zoom, reset kamera. Uji memeriksa matriks WebGL setelah perintah keyboard dan toolbar.
+- ✅ Registrasi semua mesh Watch, error node tak dikenal, interpolasi linear, quaternion slerp, dan pemulihan endpoint assembled. Bukti Vitest.
+- ✅ Fallback dengan WebGL dinonaktifkan. Deskripsi komponen tetap terbaca.
+- ✅ `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:browser`. [Output asli](qa/phase-3.log).
+- ⏳ Import aset GLB produksi. Belum ada aset berlisensi.

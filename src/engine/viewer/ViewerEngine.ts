@@ -1,0 +1,242 @@
+import {
+  ACESFilmicToneMapping, AmbientLight, Box3, Color, DirectionalLight, HemisphereLight,
+  PerspectiveCamera, Scene, Spherical, Vector2, Vector3, WebGLRenderer, type Group,
+} from 'three'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import type { ModelDefinition, Vector } from '@/data/schema'
+import { routeSeconds } from '@/lib/motion'
+import { disposeModel } from '../loader/model'
+import { ComponentMaterials } from '../material/Materials'
+import { ComponentRegistry } from '../registry/ComponentRegistry'
+import { RaycastSelection } from '../selection/RaycastSelection'
+
+type CameraCommand = 'left' | 'right' | 'up' | 'down' | 'zoom-in' | 'zoom-out' | 'pan-left' | 'pan-right' | 'pan-up' | 'pan-down'
+type Animation = { from: number; to: number; started: number }
+type CameraMovement = { destination: Vector3; target: Vector3; started: number; from: Vector3; origin: Vector3 }
+type Callbacks = { select: (id: string | null) => void; explosion: (amount: number) => void; context: (lost: boolean) => void }
+
+const duration = routeSeconds * 1000
+const ease = (t: number) => 1 - (1 - t) ** 3
+
+export class ViewerEngine {
+  private readonly scene = new Scene()
+  private readonly camera = new PerspectiveCamera(38, 1, .05, 100)
+  private readonly renderer: WebGLRenderer
+  private readonly controls: OrbitControls
+  private readonly registry: ComponentRegistry
+  private readonly materials: ComponentMaterials
+  private readonly picking: RaycastSelection
+  private readonly observer: ResizeObserver
+  private readonly home = new Vector3()
+  private readonly center = new Vector3()
+  private readonly offset = new Vector3()
+  private readonly spherical = new Spherical()
+  private readonly pointerStart = new Vector2()
+  private readonly reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  private frame: number | undefined
+  private selected: string | null = null
+  private hovered: string | null = null
+  private explosion = 0
+  private animation: Animation | undefined
+  private cameraMovement: CameraMovement | undefined
+  private paused = false
+  private pointer: number | undefined
+
+  constructor(private readonly canvas: HTMLCanvasElement, context: WebGL2RenderingContext,
+    private readonly modelGroup: Group, model: ModelDefinition, private readonly callbacks: Callbacks) {
+    this.registry = new ComponentRegistry(modelGroup, model)
+    this.materials = new ComponentMaterials(this.registry, model)
+    this.picking = new RaycastSelection(this.registry, model)
+    this.renderer = new WebGLRenderer({ canvas, context, antialias: true, alpha: false })
+    this.renderer.setClearColor(new Color('#101216'))
+    this.renderer.toneMapping = ACESFilmicToneMapping
+    this.renderer.toneMappingExposure = 1.22
+    this.scene.add(modelGroup)
+    const key = new DirectionalLight('#e9e7e1', 3.1)
+    key.position.set(4, 7, 3)
+    const rim = new DirectionalLight('#D58A5B', 1.8)
+    rim.position.set(-4, 1, -3)
+    this.scene.add(new AmbientLight('#e9e7e1', .42), new HemisphereLight('#e9e7e1', '#52584d', 1.08), key, rim)
+    const bounds = new Box3().setFromObject(modelGroup)
+    bounds.getCenter(this.center)
+    const size = bounds.getSize(new Vector3()).length()
+    this.home.set(.81, .72, 1).normalize().multiplyScalar(Math.max(size * 1.75, 4.5)).add(this.center)
+    this.camera.position.copy(this.home).lerp(this.center, this.reduced ? 0 : -.18)
+    this.controls = new OrbitControls(this.camera, canvas)
+    this.controls.target.copy(this.center)
+    this.controls.minDistance = Math.max(size * .4, .5)
+    this.controls.maxDistance = size * 5
+    this.controls.enableDamping = !this.reduced
+    this.controls.addEventListener('change', this.invalidate)
+    this.controls.addEventListener('start', this.stopCameraMovement)
+    this.controls.update()
+    canvas.addEventListener('pointerdown', this.pointerDown)
+    canvas.addEventListener('pointermove', this.pointerMove)
+    canvas.addEventListener('pointerup', this.pointerUp)
+    canvas.addEventListener('pointerleave', this.pointerLeave)
+    canvas.addEventListener('pointercancel', this.pointerLeave)
+    canvas.addEventListener('webglcontextlost', this.contextLost)
+    canvas.addEventListener('webglcontextrestored', this.contextRestored)
+    this.observer = new ResizeObserver(this.resize)
+    this.observer.observe(canvas)
+    this.resize()
+    if (!this.reduced) this.moveCamera(this.home, this.center)
+  }
+
+  private readonly resize = () => {
+    if (this.paused) return
+    const bounds = this.canvas.getBoundingClientRect()
+    if (bounds.width <= 0 || bounds.height <= 0) return
+    this.camera.aspect = bounds.width / bounds.height
+    this.camera.updateProjectionMatrix()
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, bounds.width < 720 ? 1.5 : 2))
+    this.renderer.setSize(bounds.width, bounds.height, false)
+    this.invalidate()
+  }
+
+  private readonly invalidate = () => {
+    if (this.frame === undefined && !this.paused) this.frame = requestAnimationFrame(this.render)
+  }
+
+  private readonly render = (now: number) => {
+    this.frame = undefined
+    if (this.paused) return
+    if (this.animation) {
+      const { from, to, started } = this.animation
+      const t = Math.min(1, (now - started) / duration)
+      this.applyExplosion(from + (to - from) * ease(t))
+      if (t >= 1) this.animation = undefined
+    }
+    if (this.cameraMovement) {
+      const { from, origin, destination, target, started } = this.cameraMovement
+      const t = Math.min(1, (now - started) / duration)
+      this.camera.position.lerpVectors(from, destination, ease(t))
+      this.controls.target.lerpVectors(origin, target, ease(t))
+      if (t >= 1) this.cameraMovement = undefined
+    }
+    this.controls.update()
+    this.renderer.render(this.scene, this.camera)
+    if (this.animation || this.cameraMovement) this.invalidate()
+  }
+
+  private applyExplosion(amount: number) {
+    this.explosion = amount
+    this.registry.setExplosion(amount)
+    this.callbacks.explosion(amount)
+  }
+
+  setExplosion(amount: number, animate = false) {
+    const to = Math.min(1, Math.max(0, amount))
+    this.animation = undefined
+    if (animate && !this.reduced && this.explosion !== to) this.animation = { from: this.explosion, to, started: performance.now() }
+    else this.applyExplosion(to)
+    this.invalidate()
+  }
+
+  setSelected(id: string | null) {
+    this.selected = id
+    this.materials.apply(this.selected, this.hovered)
+    this.invalidate()
+  }
+
+  private moveCamera(position: Vector3, target: Vector3) {
+    if (this.reduced) {
+      this.camera.position.copy(position)
+      this.controls.target.copy(target)
+    } else {
+      this.cameraMovement = { destination: position, target, from: this.camera.position.clone(), origin: this.controls.target.clone(), started: performance.now() }
+    }
+    this.invalidate()
+  }
+
+  setCamera(position?: Vector, target?: Vector) {
+    this.moveCamera(position ? new Vector3(...position) : this.home, target ? new Vector3(...target) : this.center)
+  }
+
+  private readonly stopCameraMovement = () => { this.cameraMovement = undefined }
+
+  act(command: CameraCommand) {
+    this.stopCameraMovement()
+    this.offset.subVectors(this.camera.position, this.controls.target)
+    if (command.startsWith('pan-')) {
+      this.offset.set(command === 'pan-left' ? -.22 : command === 'pan-right' ? .22 : 0, command === 'pan-up' ? .22 : command === 'pan-down' ? -.22 : 0, 0)
+      this.offset.applyQuaternion(this.camera.quaternion)
+      this.camera.position.add(this.offset)
+      this.controls.target.add(this.offset)
+    } else if (command === 'zoom-in' || command === 'zoom-out') {
+      this.camera.position.copy(this.controls.target).add(this.offset.multiplyScalar(command === 'zoom-in' ? .89 : 1.12))
+    } else {
+      this.spherical.setFromVector3(this.offset)
+      this.spherical.theta += command === 'left' ? -.14 : command === 'right' ? .14 : 0
+      this.spherical.phi += command === 'up' ? -.13 : command === 'down' ? .13 : 0
+      this.spherical.makeSafe()
+      this.camera.position.copy(this.controls.target).add(this.offset.setFromSpherical(this.spherical))
+    }
+    this.controls.update()
+    this.invalidate()
+  }
+
+  private readonly pointerDown = (event: PointerEvent) => {
+    if (event.button !== 0) return
+    this.pointer = event.pointerId
+    this.pointerStart.set(event.clientX, event.clientY)
+  }
+
+  private readonly pointerMove = (event: PointerEvent) => {
+    if (event.pointerType === 'touch' || event.buttons !== 0) return
+    const id = this.picking.pick(event.clientX, event.clientY, this.canvas.getBoundingClientRect(), this.camera)
+    if (id === this.hovered) return
+    this.hovered = id
+    this.canvas.style.cursor = id ? 'pointer' : ''
+    this.materials.apply(this.selected, this.hovered)
+    this.invalidate()
+  }
+
+  private readonly pointerUp = (event: PointerEvent) => {
+    if (event.pointerId !== this.pointer) return
+    this.pointer = undefined
+    if (Math.hypot(event.clientX - this.pointerStart.x, event.clientY - this.pointerStart.y) > 5) return
+    this.callbacks.select(this.picking.pick(event.clientX, event.clientY, this.canvas.getBoundingClientRect(), this.camera))
+  }
+
+  private readonly pointerLeave = () => {
+    this.pointer = undefined
+    this.hovered = null
+    this.canvas.style.cursor = ''
+    this.materials.apply(this.selected, null)
+    this.invalidate()
+  }
+
+  private readonly contextLost = (event: Event) => {
+    event.preventDefault()
+    this.paused = true
+    if (this.frame !== undefined) cancelAnimationFrame(this.frame)
+    this.frame = undefined
+    this.callbacks.context(true)
+  }
+
+  private readonly contextRestored = () => {
+    this.paused = false
+    this.resize()
+    this.callbacks.context(false)
+  }
+
+  dispose() {
+    this.paused = true
+    if (this.frame !== undefined) cancelAnimationFrame(this.frame)
+    this.observer.disconnect()
+    this.controls.dispose()
+    this.canvas.removeEventListener('pointerdown', this.pointerDown)
+    this.canvas.removeEventListener('pointermove', this.pointerMove)
+    this.canvas.removeEventListener('pointerup', this.pointerUp)
+    this.canvas.removeEventListener('pointerleave', this.pointerLeave)
+    this.canvas.removeEventListener('pointercancel', this.pointerLeave)
+    this.canvas.removeEventListener('webglcontextlost', this.contextLost)
+    this.canvas.removeEventListener('webglcontextrestored', this.contextRestored)
+    this.materials.dispose()
+    disposeModel(this.modelGroup)
+    this.renderer.dispose()
+  }
+}
+
+export type { CameraCommand }

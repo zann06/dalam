@@ -5,6 +5,7 @@ import { RouteMotion } from '@/components/layout/RouteMotion'
 import { asset } from '@/lib/assets'
 import { motionEase, reducedSeconds, routeSeconds } from '@/lib/motion'
 import '@/styles/globals.css'
+import '@/styles/explorer.css'
 
 const heading = localFont({ src: '../styles/fonts/space.woff2', variable: '--font-heading', weight: '300 700', display: 'swap' })
 const body = localFont({ src: '../styles/fonts/inter.woff2', variable: '--font-body', weight: '100 900', display: 'swap' })

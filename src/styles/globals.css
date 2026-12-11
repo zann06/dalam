@@ -116,8 +116,6 @@ svg { flex-shrink: 0; }
 @keyframes intro-fade { from { opacity: 0; } }
 
 .route-stack { position: relative; }
-.route-leaving { position: absolute; inset: 0 0 auto; pointer-events: none; }
-[data-route-transition="native"] .route-leaving { display: none; }
 ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
   animation-duration: var(--route-time);
   animation-timing-function: var(--motion-ease);

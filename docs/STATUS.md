@@ -27,3 +27,14 @@ Typecheck, lint, 2 unit test, build, dan 2 uji Edge lulus. [Output Phase 1](qa/p
 | Transisi halaman dan kartu detail | ✅ | Playwright menavigasi dari katalog melalui kategori ke detail. Sesi Edge tanpa warning atau error konsol setelah memperbaiki pemakaian nama snapshot ganda. |
 
 Typecheck, lint, 5 unit test, build, dan 3 uji Edge lulus. [Output Phase 2](qa/phase-2.log).
+
+## Phase 3 · 2026-12-11
+
+| Fitur | Status | Bukti |
+| --- | --- | --- |
+| Viewer Watch dan fallback statis | ✅ | Playwright membuka viewer dari detail Watch, melihat WebGL siap, lalu membuka ulang dengan WebGL dimatikan dan membaca komponen melalui teks. |
+| Registry, seleksi, dan slider | ✅ | Browser memilih mesh dan komponen dari daftar. Vitest memeriksa semua pemetaan, deteksi node hilang, dan interpolasi hingga posisi assembled/exploded yang ditulis. |
+| Orbit, pan, zoom, reset kamera | ✅ | Playwright mengirim perintah kamera dan memeriksa perubahan matriks yang dikirim ke WebGL. |
+| GLB final berlisensi | ⏳ | Loader Meshopt tersedia. Watch masih menampilkan `PROTOTYPE MODEL`. |
+
+Typecheck, lint, 9 unit test, build, dan 5 uji Edge lulus. [Output Phase 3](qa/phase-3.log).
