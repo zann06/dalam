@@ -1,48 +1,95 @@
-# DALAM
+<h1 align="center">
+  <img src="public/og.png" width="720" alt="DALAM — Everything has a story inside.">
+</h1>
 
-DALAM adalah atlas 3D interaktif untuk mempelajari jam mekanik, ponsel pintar, jantung manusia, dan bunga. Setiap objek memiliki mode Jelajah, Belajar, Rakit, dan Kuis. Jantung memakai referensi anatomi HuBMAP berlisensi CC BY 4.0. Jam, ponsel, dan bunga memakai prototipe edukasi prosedural.
+<p align="center"><strong>Atlas 3D interaktif untuk melihat bagaimana benda tersusun dan bekerja.</strong></p>
 
-## Mulai
+<p align="center">
+  <a href="#jelajahi-atlas">Jelajahi atlas</a> ·
+  <a href="#jalankan-di-lokal">Jalankan di lokal</a> ·
+  <a href="#build-dan-deploy">Build dan deploy</a>
+</p>
 
-Gunakan Node.js 22 atau 24 LTS dan pnpm 10.33.0. Versi dependensi yang terpasang terkunci di `pnpm-lock.yaml`, termasuk Next.js 16.5.1, React 19.3.1, Three.js 0.187.0, Zod 4.6.7, Motion 12.43.0, dan Anime.js 4.5.0.
+## Jelajahi atlas
+
+Putar objek, pisahkan lapisannya, lalu pilih satu komponen untuk melihat fungsi dan posisinya. Mulai dari **Semesta → Objek → Buka penjelajah**. Gunakan **ID / EN** di navbar untuk mengganti bahasa. Pilihan bahasa, langkah belajar, progres merakit, dan skor terbaik tersimpan di browser.
+
+| Objek | Yang bisa dipelajari |
+| --- | --- |
+| **Jam Mekanik** | Ikuti aliran energi dari pegas utama ke roda gigi, mekanisme pelepas, dan jarum. |
+| **Ponsel Pintar** | Lihat bagaimana baterai, papan logika, kamera, dan layar tersusun di dalam rangka. |
+| **Jantung Manusia** | Kenali empat ruang, katup, septum, dan otot papilar. Buka **Lihat bagian dalam** untuk menyorot katup mitral. |
+| **Bunga** | Pisahkan kelopak, mahkota, benang sari, dan putik untuk mempelajari penyerbukan. |
+
+<p align="center">
+  <img src="public/images/heart-model.webp" width="260" alt="Model 3D jantung manusia yang ditampilkan di penjelajah DALAM"><br>
+  <sub>Jantung DALAM memakai referensi anatomi HuBMAP berlisensi CC BY 4.0. Jam, ponsel, dan bunga memakai model edukasi orisinal DALAM.</sub>
+</p>
+
+### Empat cara belajar
+
+| Mode | Cara pakai |
+| --- | --- |
+| **Jelajah** | Putar model, pisahkan lapisan, cari komponen, dan lihat bagian dalam dengan Sinar-X. |
+| **Belajar** | Ikuti langkah terpandu. Pada jantung, buka **Ikuti aliran darah** untuk lompat ke tahap sirkulasi. |
+| **Rakit** | Kembalikan komponen ke posisinya dengan seret, ketuk, atau kontrol keyboard. |
+| **Kuis** | Kenali bagian yang disorot, baca penjelasan jawaban, dan coba tingkatkan skor terbaik. |
+
+### Kontrol penjelajah
+
+- **Orbit** dengan seret atau tombol panah saat kanvas mendapat fokus.
+- **Geser dan zoom** dengan klik kanan lalu seret atau `W` `A` `S` `D`, serta gulir atau `+` / `−` untuk zoom.
+- **Pintasan Jelajah** mencakup `X` untuk Sinar-X, `L` untuk label, `R` untuk mengatur ulang model, dan `Esc` untuk melepas pilihan dan isolasi.
+- Di layar kecil, gunakan **Telusuri komponen**. Panel inspeksi bisa diubah ke **Ringkas**, **Setengah**, atau **Penuh**.
+
+Intro logo berjalan sekali per sesi. Gunakan **Lewati intro**, `Esc`, atau **Putar ulang intro** di bawah beranda. Perangkat dengan preferensi reduced motion menampilkan logo statis sejenak.
+
+## Jalankan di lokal
+
+Siapkan **Node.js 24 LTS** dan **pnpm 10.33.0**.
 
 ```sh
+git clone https://github.com/zann06/dalam.git
+cd dalam
 pnpm install --frozen-lockfile
 pnpm dev
 ```
 
-Buka [http://localhost:3000](http://localhost:3000). Gunakan **ID** dan **EN** di navbar untuk mengganti bahasa. Dari Semesta, pilih kategori, buka objek, lalu pilih **Buka penjelajah**. Pada jantung, pilih **Lihat bagian dalam** untuk menyorot katup mitral atau **Ikuti aliran darah** di mode Belajar untuk memilih tahap sirkulasi.
+Buka [localhost:3000](http://localhost:3000).
 
-Gunakan tombol panah untuk orbit, W/A/S/D untuk menggeser, dan +/− untuk zoom ketika tampilan 3D mendapat fokus. Di Jelajah, X mengubah Sinar-X, L mengubah label, R mengatur ulang model, dan Escape melepas pilihan dan isolasi. Pada layar kecil, buka **Telusuri komponen** atau ubah tinggi panel lewat **Ringkas**, **Setengah**, dan **Penuh**.
+## Build dan deploy
 
-## Verifikasi dan build
+DALAM memakai Next.js, TypeScript, dan Three.js. Hasil build berupa situs statis di `out/`. Data model dan aset dibundel bersama situs, sementara pengaturan dan progres disimpan di browser.
 
 ```sh
-pnpm typecheck && pnpm lint && pnpm test && pnpm build
-npx serve out
+pnpm build
+pnpm exec serve out
 ```
 
-Script build mengekspor file statis ke `out/`. Di Windows, gunakan `npx.cmd serve out` jika kebijakan PowerShell memblokir script `npx.ps1`. `pnpm test:browser` menjalankan Playwright terhadap build di `out/`. Konfigurasi QA memakai Edge yang tersedia di Windows, Chromium yang dipasang melalui `pnpm exec playwright install chromium`, atau executable yang ditentukan melalui `DALAM_QA_BROWSER`.
+Unggah isi `out/` ke host statis. Atur variabel berikut **sebelum build** jika situs akan dipublikasikan.
 
-GitHub Actions menjalankan typecheck, lint, pengujian unit, build statis, dan Playwright untuk setiap push dan pull request. [Workflow Quality checks](.github/workflows/quality.yml)
+| Variabel | Penggunaan | Contoh |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Origin HTTPS produksi untuk URL kanonis, sitemap, dan metadata berbagi. | `https://atlas.example.org` |
+| `NEXT_PUBLIC_BASE_PATH` | Prefix jika situs berada di subfolder, misalnya GitHub Pages untuk repositori proyek. Kosongkan jika situs berada di root domain. | `/dalam` |
 
-Jalankan `node scripts/report-export.mjs` untuk ukuran JavaScript dari hasil build. Saat static server aktif, jalankan `node scripts/measure-viewer.mjs http://127.0.0.1:3000` untuk sampel frame Watch.
+Pertahankan `404.html` dan `.nojekyll` dari hasil ekspor. Setelah deploy, uji tautan langsung ke halaman seperti `/explore/heart/` dan buka `/sitemap.xml`.
 
-## Deploy statis
+## Verifikasi
 
-Set `NEXT_PUBLIC_SITE_URL` ke origin HTTPS produksi sebelum build, misalnya `https://atlas.example.org`. Gunakan origin tanpa path. Bila host menyajikan aplikasi di subpath seperti GitHub Pages proyek, set `NEXT_PUBLIC_BASE_PATH=/nama-repo` saat build. Nilai tersebut dipakai di link, aset, sitemap, dan manifest. Origin bawaan pengembangan adalah `https://dalam.example`.
+```sh
+pnpm typecheck
+pnpm lint
+pnpm test
+pnpm build
+pnpm exec playwright install chromium
+pnpm test:browser
+```
 
-| Host | Pengaturan |
-| --- | --- |
-| Vercel | Pilih preset Other untuk menyajikan hasil ekspor statis. Gunakan install command `pnpm install --frozen-lockfile`, build command `pnpm build`, dan override output directory ke `out`. [Vercel Build Configuration](https://vercel.com/docs/builds/configure-a-build) |
-| Netlify | Gunakan build command `pnpm build` dan publish directory `out`. Pertahankan `404.html` di root hasil ekspor. [Netlify Frameworks](https://docs.netlify.com/build/frameworks/overview/) |
-| Cloudflare Pages | Pilih preset Next.js (Static HTML Export). Gunakan build command `pnpm build` dan build output directory `out`. [Cloudflare Static Next.js](https://developers.cloudflare.com/pages/framework-guides/nextjs/deploy-a-static-nextjs-site/) |
-| GitHub Pages | Pilih GitHub Actions sebagai publishing source. Bangun lalu unggah `out` dengan `actions/upload-pages-artifact` dan publikasikan dengan `actions/deploy-pages`. Isi `NEXT_PUBLIC_BASE_PATH=/nama-repo` jika URL memiliki subpath. `.nojekyll` tersedia di hasil ekspor. [GitHub Pages Publishing](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site) |
+Playwright menguji hasil ekspor di `out/`. Konfigurasi memakai Edge jika tersedia di Windows, Chromium bawaan Playwright, atau executable yang ditentukan lewat `DALAM_QA_BROWSER`. [GitHub Actions](.github/workflows/quality.yml)
 
-Gunakan Node.js 22 atau 24 dan pnpm 10.33.0 pada lingkungan build. Layani halaman secara langsung dari direktori ekspor dan gunakan `404.html` untuk URL yang tidak dikenal. Setelah hosting, buka route explorer langsung, coba reload, dan periksa `/sitemap.xml` serta URL invalid.
+## Dokumentasi
 
-## Dokumen
-
-- [Arsitektur](docs/ARCHITECTURE.md) dan [schema model](docs/MODEL_SCHEMA.md)
-- [Panduan aset](docs/ASSET_GUIDE.md) dan [Asset Register](docs/ASSET_REGISTER.md)
-- [Identitas DALAM](docs/BRAND.md)
+- [Arsitektur](docs/ARCHITECTURE.md) dan [skema model](docs/MODEL_SCHEMA.md)
+- [Panduan aset](docs/ASSET_GUIDE.md) dan [kredit serta lisensi](docs/ASSET_REGISTER.md)
+- [Identitas visual](docs/BRAND.md)
