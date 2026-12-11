@@ -1,9 +1,0 @@
-Lighthouse 13.8.0 | Desktop preset | Edge Chromium headless | Static export hosted by serve
-home / Performance=98 Accessibility=100
-  LCP=0.8 s  TBT=50 ms  CLS=0
-watch-1 /explore/watch/ Performance=75 Accessibility=100
-  LCP=0.6 s  TBT=630 ms  CLS=0
-watch-2 /explore/watch/ Performance=89 Accessibility=100
-  LCP=0.6 s  TBT=280 ms  CLS=0
-watch-3 /explore/watch/ Performance=81 Accessibility=100
-  LCP=0.7 s  TBT=430 ms  CLS=0

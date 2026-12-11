@@ -28,8 +28,6 @@ GitHub Actions menjalankan typecheck, lint, pengujian unit, build statis, dan Pl
 
 Jalankan `node scripts/report-export.mjs` untuk ukuran JavaScript dari hasil build. Saat static server aktif, jalankan `node scripts/measure-viewer.mjs http://127.0.0.1:3000` untuk sampel frame Watch.
 
-Repo Windows ini diinisialisasi melalui akun sandbox. Jika Git melaporkan perbedaan pemilik untuk workspace ini, verifikasi commit melalui `git -c safe.directory=C:/project/DALAM log -6 --oneline`.
-
 ## Deploy statis
 
 Set `NEXT_PUBLIC_SITE_URL` ke origin HTTPS produksi sebelum build, misalnya `https://atlas.example.org`. Gunakan origin tanpa path. Bila host menyajikan aplikasi di subpath seperti GitHub Pages proyek, set `NEXT_PUBLIC_BASE_PATH=/nama-repo` saat build. Nilai tersebut dipakai di link, aset, sitemap, dan manifest. Origin bawaan pengembangan adalah `https://dalam.example`.
@@ -45,8 +43,6 @@ Gunakan Node.js 22 atau 24 dan pnpm 10.33.0 pada lingkungan build. Layani halama
 
 ## Dokumen
 
-- [Status dan batasan](docs/STATUS.md)
-- [Bukti QA](docs/QA_CHECKLIST.md)
 - [Arsitektur](docs/ARCHITECTURE.md) dan [schema model](docs/MODEL_SCHEMA.md)
 - [Panduan aset](docs/ASSET_GUIDE.md) dan [Asset Register](docs/ASSET_REGISTER.md)
-- [Identitas DALAM](docs/BRAND.md) dan [keputusan](docs/DECISIONS.md)
+- [Identitas DALAM](docs/BRAND.md)
