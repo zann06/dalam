@@ -1,15 +1,10 @@
 import Image from 'next/image'
-import Link from 'next/link'
-import { ArrowDown, ArrowRight, Flower2, Heart, ScanLine, Smartphone, Watch } from 'lucide-react'
+import { ArrowDown, ArrowRight, ScanLine } from 'lucide-react'
+import { RouteLink as Link } from '@/components/layout/RouteMotion'
+import { UniverseCard } from '@/components/catalog/UniverseCard'
+import { categoryIds } from '@/data/universes'
 import { asset } from '@/lib/assets'
 import { Intro, ReplayIntro } from './Intro'
-
-const universes = [
-  { id: 'human', name: 'Human', description: 'The systems that keep us alive.', Icon: Heart },
-  { id: 'technology', name: 'Technology', description: 'The hardware behind the everyday.', Icon: Smartphone },
-  { id: 'engineering', name: 'Engineering', description: 'The mechanics that make things move.', Icon: Watch },
-  { id: 'nature', name: 'Nature', description: 'Structures built by the living world.', Icon: Flower2 },
-]
 
 const modes = [
   ['Explore', 'Separate the layers, rotate the object, and inspect each part.'],
@@ -28,7 +23,7 @@ export function Home() {
             <h1>The world is more than <em>what you see.</em></h1>
             <p className="hero-description">Explore the structures, systems, and hidden layers behind everything around you.</p>
             <div className="actions">
-              <Link href="#universe" className="button primary">Explore the universe <ArrowRight size={17} /></Link>
+              <Link href="/universe/" className="button primary">Explore the universe <ArrowRight size={17} /></Link>
               <Link href="#how-it-works" className="button secondary">How it works <ArrowDown size={16} /></Link>
             </div>
           </div>
@@ -41,19 +36,16 @@ export function Home() {
         <section id="universe" className="site-container section">
           <h2>Four universes</h2>
           <div className="universe-grid">
-            {universes.map(({ id, name, description, Icon }) => (
-              <article className="universe-card" key={id}>
-                <Icon size={22} aria-hidden="true" /><h3>{name}</h3><p>{description}</p>
-              </article>
-            ))}
+            {categoryIds.map((id) => <UniverseCard key={id} id={id} />)}
           </div>
         </section>
         <section className="site-container section featured" aria-labelledby="featured-heading">
-          <div className="featured-illustration"><Image src={asset('/images/watch-cutaway.webp')} alt="" width={720} height={747} /></div>
+          <div className="featured-illustration" style={{ viewTransitionName: 'object-watch' }}><Image src={asset('/images/watch-cutaway.webp')} alt="" width={720} height={747} /></div>
           <div>
             <p className="eyebrow">FEATURED OBJECT · ENGINEERING</p>
             <h2 id="featured-heading">Mechanical Watch</h2>
             <p>A wound spring, a train of gears, and an oscillating balance turn stored energy into measured time.</p>
+            <Link href="/universe/engineering/watch/" className="button secondary featured-link">View Mechanical Watch <ArrowRight size={16} /></Link>
           </div>
         </section>
         <section id="how-it-works" className="site-container section">
@@ -63,7 +55,7 @@ export function Home() {
         </section>
         <section className="site-container section closing">
           <h2>Look inside.</h2>
-          <div className="actions"><Link href="#universe" className="button primary">Explore the universe <ArrowRight size={17} /></Link><ReplayIntro /></div>
+          <div className="actions"><Link href="/universe/" className="button primary">Explore the universe <ArrowRight size={17} /></Link><ReplayIntro /></div>
         </section>
       </main>
       <Intro />

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import localFont from 'next/font/local'
 import { Header, Footer } from '@/components/layout/Navigation'
+import { RouteMotion } from '@/components/layout/RouteMotion'
 import { asset } from '@/lib/assets'
 import { motionEase, reducedSeconds, routeSeconds } from '@/lib/motion'
 import '@/styles/globals.css'
@@ -27,7 +28,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <a href="#main" className="skip-link">Skip to content</a>
         <Header />
-        {children}
+        <RouteMotion>{children}</RouteMotion>
         <Footer />
       </body>
     </html>

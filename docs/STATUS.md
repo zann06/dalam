@@ -17,3 +17,13 @@ typecheck: - | lint: - | test: - | build: -
 | Katalog dan explorer | ⏳ | Phase 2–6. |
 
 Typecheck, lint, 2 unit test, build, dan 2 uji Edge lulus. [Output Phase 1](qa/phase-1.log).
+
+## Phase 2 · 2026-12-11
+
+| Fitur | Status | Bukti |
+| --- | --- | --- |
+| Katalog, empat kategori, detail Watch dan 404 | ✅ | Playwright membuka katalog, memeriksa HTTP 200 di empat kategori dan HTTP 404 untuk kategori serta pasangan kategori/objek invalid. |
+| Schema Zod dan rujukan Watch | ✅ | Vitest memvalidasi record, referensi layer dan jawaban, serta deteksi duplikasi nama node. |
+| Transisi halaman dan kartu detail | ✅ | Playwright menavigasi dari katalog melalui kategori ke detail. Sesi Edge tanpa warning atau error konsol setelah memperbaiki pemakaian nama snapshot ganda. |
+
+Typecheck, lint, 5 unit test, build, dan 3 uji Edge lulus. [Output Phase 2](qa/phase-2.log).

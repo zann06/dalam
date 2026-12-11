@@ -19,3 +19,9 @@
 - ✅ SVG wordmark 400 px dalam intro, favicon 16/32/48 px dari directory ICO, aset merek melalui HTTP, dan kartu Open Graph 1200×630.
 - ✅ `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:browser`. [Output asli](qa/phase-1.log).
 - ⏳ WebGL dan mobile fisik. Phase 1 memakai ilustrasi statis.
+
+## Phase 2 · 2026-12-11
+
+- ✅ `/universe`, keempat `/universe/[category]`, `/universe/engineering/watch`, 404 tematik, dan link katalog ke detail. Bukti `qa/catalog.spec.ts` pada static export.
+- ✅ Validasi konten termasuk referensi rusak dan duplikasi nama node. Bukti `src/data/schema.test.ts`.
+- ✅ `pnpm typecheck`, `pnpm lint`, `pnpm test`, `pnpm build`, `pnpm test:browser`. [Output asli](qa/phase-2.log).
